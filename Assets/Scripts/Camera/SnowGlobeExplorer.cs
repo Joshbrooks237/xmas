@@ -50,6 +50,7 @@ namespace SnowGlobe
         Quaternion _toRot;
         bool _mouseLook = true;
         float _hintPulse;
+        float _walkHintUntil;
         Texture2D _fadeTex;
         readonly List<Renderer> _glassRenderers = new List<Renderer>();
         readonly List<Material> _glassMaterials = new List<Material>();
@@ -113,6 +114,8 @@ namespace SnowGlobe
 
             if (_mode == Mode.Walk)
             {
+                if (WasdPressed())
+                    _walkHintUntil = Time.time + 3.2f;
                 HandleWalkLook();
                 HandleWalkMove();
                 if (WantsToggle())
@@ -262,6 +265,7 @@ namespace SnowGlobe
                 _camera.nearClipPlane = walkNearClip;
                 ApplyWalkPose();
                 LockMouse();
+                _walkHintUntil = Time.time + 4.2f;
             }
             else
             {
@@ -347,10 +351,12 @@ namespace SnowGlobe
 
             Vector3 best = center + new Vector3(0f, 0f, -0.52f);
             float bestScore = float.NegativeInfinity;
+            var loop = GameObject.Find("Neighborhood Loop");
+            float spawnRadius = loop != null ? 0.54f : 0.64f;
             for (int i = 0; i < 16; i++)
             {
                 float angle = i * Mathf.PI * 2f / 16f;
-                Vector3 candidate = center + new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle)) * 0.64f;
+                Vector3 candidate = center + new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle)) * spawnRadius;
                 candidate.y = SampleSnow(candidate.x, candidate.z) + eyeHeight;
                 float clearance = Clearance(candidate);
                 float southBias = -candidate.z * 0.15f;
@@ -476,10 +482,13 @@ namespace SnowGlobe
             AddBlocker("Alan Harvey Residence", 0.05f);
             AddBlocker("John Harvey Residence", 0.05f);
             AddBlocker("Karen and Mike Ranch", 0.05f);
+            AddBlocker("Denise Brooks Residence", 0.05f);
             AddBlocker("Communal Christmas Tree", 0.10f);
             AddBlocker("Sharon Palm A", 0.04f);
             AddBlocker("Sharon Palm B", 0.04f);
             AddBlocker("Sharon Tropical Tree", 0.04f);
+            AddBlocker("Denise Palm A", 0.04f);
+            AddBlocker("Denise Palm B", 0.04f);
         }
 
         void AddBlocker(string name, float pad)
@@ -586,19 +595,26 @@ namespace SnowGlobe
         void DrawHint()
         {
             string text;
+            float alpha;
             if (_mode == Mode.Orbit)
-                text = "Press Enter to step inside the globe";
+            {
+                text = "Press Enter to visit the village";
+                alpha = 0.42f + 0.16f * Mathf.Sin(_hintPulse * 1.6f);
+            }
             else if (_mode == Mode.Walk)
-                text = _mouseLook
-                    ? "WASD walk   mouse look   Shift faster   Enter returns"
-                    : "Click to look   WASD walk   Enter returns";
+            {
+                float remain = _walkHintUntil - Time.time;
+                if (remain <= 0f)
+                    return;
+                text = "Walk the village";
+                alpha = 0.62f * Mathf.Clamp01(remain / 1.1f);
+            }
             else
-                text = "Dissolving into the globe";
+                return;
 
-            float alpha = _mode == Mode.Orbit ? 0.55f + 0.25f * Mathf.Sin(_hintPulse * 2.1f) : 0.78f;
             GUIStyle style = new GUIStyle(GUI.skin.label);
             style.alignment = TextAnchor.MiddleCenter;
-            style.fontSize = 16;
+            style.fontSize = 15;
             style.normal.textColor = new Color(0.93f, 0.95f, 0.98f, alpha);
             GUI.Label(new Rect(0f, Screen.height - 46f, Screen.width, 28f), text, style);
         }
@@ -641,6 +657,11 @@ namespace SnowGlobe
                 return true;
 #endif
             return false;
+        }
+
+        bool WasdPressed()
+        {
+            return ReadMove().sqrMagnitude > 0.0001f;
         }
 
         bool WasEscapePressed()

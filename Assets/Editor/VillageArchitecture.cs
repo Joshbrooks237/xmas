@@ -10,6 +10,37 @@ namespace SnowGlobe.Editor
     {
         static VillageLook.Palette P;
 
+        public static void RebuildFamilyHomes(VillageLook.Palette palette)
+        {
+            P = palette;
+            ReplacePrefabContents("Assets/Prefabs/Village/BrooksDavidDori.prefab", BuildDavidDori());
+            ReplacePrefabContents("Assets/Prefabs/Village/BrooksRobert.prefab", BuildRobert());
+            ReplacePrefabContents("Assets/Prefabs/Village/HarveyAlan.prefab", BuildHarvey(true));
+            ReplacePrefabContents("Assets/Prefabs/Village/HarveyJohn.prefab", BuildHarvey(false));
+            ReplacePrefabContents("Assets/Prefabs/Village/MaguireRanch.prefab", BuildMaguire());
+            AssetDatabase.SaveAssets();
+        }
+
+        static void ReplacePrefabContents(string path, GameObject built)
+        {
+            GameObject contents = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                for (int i = contents.transform.childCount - 1; i >= 0; i--)
+                    Object.DestroyImmediate(contents.transform.GetChild(i).gameObject);
+
+                for (int i = built.transform.childCount - 1; i >= 0; i--)
+                    built.transform.GetChild(i).SetParent(contents.transform, false);
+
+                PrefabUtility.SaveAsPrefabAsset(contents, path);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(contents);
+                Object.DestroyImmediate(built);
+            }
+        }
+
         public static void BuildAllPrefabs(VillageLook.Palette palette)
         {
             P = palette;

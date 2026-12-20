@@ -33,22 +33,22 @@ namespace SnowGlobe.Editor
             Draft(mat).AddOrientedBox(center, size, rotation);
         }
 
-        public void Cylinder(Material mat, Vector3 baseCenter, float radius, float height, int segments = 10)
+        public void Cylinder(Material mat, Vector3 baseCenter, float radius, float height, int segments = 16)
         {
             Draft(mat).AddCylinder(baseCenter, radius, height, segments);
         }
 
-        public void CylinderBetween(Material mat, Vector3 a, Vector3 b, float ra, float rb, int segments = 8)
+        public void CylinderBetween(Material mat, Vector3 a, Vector3 b, float ra, float rb, int segments = 12)
         {
             Draft(mat).AddCylinderBetween(a, b, ra, rb, segments);
         }
 
-        public void Sphere(Material mat, Vector3 center, float radius, int lon = 8, int lat = 6)
+        public void Sphere(Material mat, Vector3 center, float radius, int lon = 16, int lat = 12)
         {
             Draft(mat).AddSphere(center, radius, lon, lat);
         }
 
-        public void Cone(Material mat, Vector3 baseCenter, float radius, float height, int segments = 8)
+        public void Cone(Material mat, Vector3 baseCenter, float radius, float height, int segments = 18)
         {
             Draft(mat).AddCone(baseCenter, radius, height, segments);
         }

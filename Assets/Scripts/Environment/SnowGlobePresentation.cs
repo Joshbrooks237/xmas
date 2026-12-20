@@ -9,11 +9,11 @@ namespace SnowGlobe
     /// </summary>
     public class SnowGlobePresentation : MonoBehaviour
     {
-        [SerializeField] Color fogColor = new Color(0.62f, 0.72f, 0.82f, 1f);
-        [SerializeField] float fogDensity = 0.018f;
-        [SerializeField] Color ambientSky = new Color(0.48f, 0.56f, 0.68f);
-        [SerializeField] Color ambientEquator = new Color(0.34f, 0.36f, 0.40f);
-        [SerializeField] Color ambientGround = new Color(0.12f, 0.11f, 0.10f);
+        [SerializeField] Color fogColor = new Color(0.58f, 0.68f, 0.80f, 1f);
+        [SerializeField] float fogDensity = 0.010f;
+        [SerializeField] Color ambientSky = new Color(0.62f, 0.70f, 0.84f);
+        [SerializeField] Color ambientEquator = new Color(0.52f, 0.50f, 0.48f);
+        [SerializeField] Color ambientGround = new Color(0.28f, 0.26f, 0.24f);
 
         void Awake()
         {

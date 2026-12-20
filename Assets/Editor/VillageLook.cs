@@ -156,14 +156,27 @@ namespace SnowGlobe.Editor
             return p;
         }
 
+        public static Material CreateHomeSign(string text, Color plate, Color ink)
+        {
+            string safe = text.Replace(" ", "").Replace("&", "And");
+            return UnlitSign("SignHome" + safe, SignTexture(text, plate, ink));
+        }
+
+        public static Texture2D CreateSignTexture(string text, Color plate, Color ink)
+        {
+            return SignTexture(text, plate, ink);
+        }
+
         public static Mesh SaveVillageMesh(Mesh mesh, string name)
         {
+            mesh.name = name;
             string path = $"Assets/Meshes/Village/{name}.asset";
             Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (existing != null)
             {
                 existing.Clear();
                 EditorUtility.CopySerialized(mesh, existing);
+                existing.name = name;
                 EditorUtility.SetDirty(existing);
                 Object.DestroyImmediate(mesh);
                 return existing;
@@ -202,6 +215,8 @@ namespace SnowGlobe.Editor
             var mat = new Material(shader) { name = name };
             mat.SetColor("_BaseColor", Color.white);
             mat.SetTexture("_BaseMap", tex);
+            mat.SetFloat("_Cull", 0f);
+            mat.doubleSidedGI = true;
             return SaveMat(mat, name);
         }
 
@@ -241,25 +256,258 @@ namespace SnowGlobe.Editor
 
         static Texture2D SignTexture(string text, Color plate, Color ink)
         {
-            const int w = 512;
-            const int h = 128;
+            const int w = 1024;
+            const int h = 256;
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color border = Color.Lerp(ink, new Color(0.78f, 0.62f, 0.28f), 0.55f);
             for (int y = 0; y < h; y++)
             {
                 for (int x = 0; x < w; x++)
                 {
                     float edge = Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y));
                     Color c = plate;
-                    if (edge < 6) c = ink;
-                    else if (edge < 10) c = Color.Lerp(ink, plate, 0.4f);
+                    if (edge < 10) c = border;
+                    else if (edge < 18) c = Color.Lerp(border, plate, 0.35f);
+                    else if (edge < 22) c = Color.Lerp(ink, plate, 0.72f);
                     tex.SetPixel(x, y, c);
                 }
             }
 
-            DrawText(tex, text, ink, Color.Lerp(ink, Color.white, 0.25f));
+            if (!DrawOsText(tex, text, ink))
+                DrawText(tex, text, ink, Color.Lerp(ink, Color.white, 0.25f));
             tex.Apply();
-            string safe = text.Replace(" ", "");
+            string safe = text.Replace(" ", "").Replace("&", "And");
             string path = $"Assets/Textures/Village/Sign{safe}.png";
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.sRGBTexture = true;
+            importer.mipmapEnabled = false;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.maxTextureSize = 1024;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        static bool DrawOsText(Texture2D dest, string text, Color ink)
+        {
+            Font font = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman", "Palatino", "Times" }, 92);
+            if (font == null)
+                return false;
+
+            font.RequestCharactersInTexture(text, 92, FontStyle.Bold);
+            Texture atlas = font.material != null ? font.material.mainTexture : null;
+            if (atlas == null)
+                return false;
+
+            Texture2D readable = CopyReadable(atlas);
+            float width = 0f;
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (font.GetCharacterInfo(text[i], out CharacterInfo info, 92, FontStyle.Bold))
+                    width += info.advance;
+            }
+
+            if (width < 8f)
+            {
+                Object.DestroyImmediate(readable);
+                return false;
+            }
+
+            float scale = Mathf.Min(1f, (dest.width - 96f) / width);
+            float cursor = (dest.width - width * scale) * 0.5f;
+            float baseline = dest.height * 0.34f;
+            Color shadow = new Color(0f, 0f, 0f, 0.28f);
+            BlitOsString(dest, readable, font, text, cursor + 2f, baseline - 2f, scale, shadow);
+            BlitOsString(dest, readable, font, text, cursor, baseline, scale, ink);
+            Object.DestroyImmediate(readable);
+            return true;
+        }
+
+        static void BlitOsString(Texture2D dest, Texture2D atlas, Font font, string text, float cursor, float baseline, float scale, Color ink)
+        {
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (!font.GetCharacterInfo(text[i], out CharacterInfo info, 92, FontStyle.Bold))
+                    continue;
+                BlitGlyph(dest, atlas, info, cursor, baseline, scale, ink);
+                cursor += info.advance * scale;
+            }
+        }
+
+        static void BlitGlyph(Texture2D dest, Texture2D atlas, CharacterInfo info, float cursor, float baseline, float scale, Color ink)
+        {
+            int x0 = Mathf.FloorToInt(cursor + info.minX * scale);
+            int x1 = Mathf.CeilToInt(cursor + info.maxX * scale);
+            int y0 = Mathf.FloorToInt(baseline + info.minY * scale);
+            int y1 = Mathf.CeilToInt(baseline + info.maxY * scale);
+            if (x1 <= x0 || y1 <= y0)
+                return;
+
+            for (int y = y0; y <= y1; y++)
+            {
+                for (int x = x0; x <= x1; x++)
+                {
+                    if (x < 0 || y < 0 || x >= dest.width || y >= dest.height)
+                        continue;
+
+                    float u = Mathf.InverseLerp(x0, x1, x);
+                    float v = Mathf.InverseLerp(y0, y1, y);
+                    Vector2 uv = Vector2.Lerp(
+                        Vector2.Lerp(info.uvBottomLeft, info.uvBottomRight, u),
+                        Vector2.Lerp(info.uvTopLeft, info.uvTopRight, u),
+                        v);
+                    float alpha = atlas.GetPixelBilinear(uv.x, uv.y).a;
+                    if (alpha < 0.04f)
+                    {
+                        Color sample = atlas.GetPixelBilinear(uv.x, uv.y);
+                        alpha = Mathf.Max(sample.a, sample.r);
+                    }
+
+                    if (alpha <= 0.04f)
+                        continue;
+
+                    Color dst = dest.GetPixel(x, y);
+                    Color src = ink;
+                    src.a = ink.a * alpha;
+                    dest.SetPixel(x, y, Color.Lerp(dst, src, src.a));
+                }
+            }
+        }
+
+        static Texture2D CopyReadable(Texture source)
+        {
+            var rt = RenderTexture.GetTemporary(source.width, source.height, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(source, rt);
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+            tex.ReadPixels(new Rect(0f, 0f, source.width, source.height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(rt);
+            return tex;
+        }
+
+        public static Texture2D BrickPathTexture()
+        {
+            const int size = 512;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int row = y / 28;
+                    int col = (x + (row % 2) * 22) / 44;
+                    int lx = (x + (row % 2) * 22) % 44;
+                    int ly = y % 28;
+                    float n = Mathf.PerlinNoise(x * 0.045f, y * 0.045f);
+                    float n2 = Mathf.PerlinNoise(x * 0.13f + 3.1f, y * 0.11f);
+                    Color brick = Color.Lerp(new Color(0.46f, 0.26f, 0.18f), new Color(0.62f, 0.38f, 0.26f), n);
+                    brick = Color.Lerp(brick, new Color(0.54f, 0.32f, 0.22f), ((row + col) & 1) * 0.35f);
+                    brick *= 0.90f + n2 * 0.16f;
+                    Color mortar = new Color(0.62f, 0.58f, 0.52f);
+                    Color c = (lx < 3 || ly < 3) ? mortar : brick;
+                    tex.SetPixel(x, y, c);
+                }
+            }
+
+            tex.Apply();
+            string path = "Assets/Textures/Village/BrickPath.png";
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.sRGBTexture = true;
+            importer.mipmapEnabled = true;
+            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.maxTextureSize = 512;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        public static Mesh CreateWavedFlagMesh(string name, float width, float height, int cols, int rows)
+        {
+            var verts = new System.Collections.Generic.List<Vector3>();
+            var norms = new System.Collections.Generic.List<Vector3>();
+            var uvs = new System.Collections.Generic.List<Vector2>();
+            var tris = new System.Collections.Generic.List<int>();
+
+            for (int y = 0; y <= rows; y++)
+            {
+                float v = y / (float)rows;
+                for (int x = 0; x <= cols; x++)
+                {
+                    float u = x / (float)cols;
+                    float wave = Mathf.Sin(u * 7.4f + v * 1.6f) * 0.010f * u;
+                    float sag = -0.006f * u * u;
+                    verts.Add(new Vector3(u * width, (v - 0.5f) * height + sag, wave));
+                    uvs.Add(new Vector2(u, v));
+                    norms.Add(Vector3.back);
+                }
+            }
+
+            for (int y = 0; y < rows; y++)
+            {
+                for (int x = 0; x < cols; x++)
+                {
+                    int i = y * (cols + 1) + x;
+                    tris.Add(i);
+                    tris.Add(i + cols + 1);
+                    tris.Add(i + 1);
+                    tris.Add(i + 1);
+                    tris.Add(i + cols + 1);
+                    tris.Add(i + cols + 2);
+                    tris.Add(i);
+                    tris.Add(i + 1);
+                    tris.Add(i + cols + 1);
+                    tris.Add(i + 1);
+                    tris.Add(i + cols + 2);
+                    tris.Add(i + cols + 1);
+                }
+            }
+
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            mesh.RecalculateTangents();
+            return SaveVillageMesh(mesh, name);
+        }
+
+        static Texture2D TexasFlagTexture()
+        {
+            const int w = 768;
+            const int h = 512;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color blue = new Color(0.00f, 0.16f, 0.41f);
+            Color white = new Color(0.96f, 0.96f, 0.94f);
+            Color red = new Color(0.75f, 0.04f, 0.19f);
+            int hoist = w / 3;
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    Color c;
+                    if (x < hoist)
+                        c = blue;
+                    else
+                        c = y >= h / 2 ? white : red;
+                    float shade = 0.94f + 0.06f * Mathf.Sin(x * 0.045f + y * 0.02f);
+                    tex.SetPixel(x, y, c * shade);
+                }
+            }
+
+            DrawLoneStar(tex, hoist / 2, h / 2, 78, white);
+            tex.Apply();
+            string path = "Assets/Textures/Village/TexasFlag.png";
             File.WriteAllBytes(path, tex.EncodeToPNG());
             Object.DestroyImmediate(tex);
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
@@ -268,64 +516,48 @@ namespace SnowGlobe.Editor
             importer.mipmapEnabled = true;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.filterMode = FilterMode.Bilinear;
-            importer.maxTextureSize = 512;
-            importer.textureCompression = TextureImporterCompression.Compressed;
+            importer.maxTextureSize = 1024;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        static Texture2D TexasFlagTexture()
+        static void DrawLoneStar(Texture2D tex, int cx, int cy, int outer, Color c)
         {
-            const int w = 192;
-            const int h = 128;
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            Color blue = new Color(0.05f, 0.16f, 0.42f);
-            Color white = new Color(0.94f, 0.94f, 0.92f);
-            Color red = new Color(0.70f, 0.10f, 0.12f);
-            for (int y = 0; y < h; y++)
+            float inner = outer * 0.382f;
+            var pts = new Vector2[10];
+            for (int i = 0; i < 10; i++)
             {
-                for (int x = 0; x < w; x++)
-                {
-                    Color c;
-                    if (x < w / 3)
-                        c = blue;
-                    else
-                        c = y >= h / 2 ? white : red;
-                    tex.SetPixel(x, y, c);
-                }
+                float ang = -Mathf.PI * 0.5f + i * Mathf.PI / 5f;
+                float r = (i % 2 == 0) ? outer : inner;
+                pts[i] = new Vector2(cx + Mathf.Cos(ang) * r, cy + Mathf.Sin(ang) * r);
             }
 
-            DrawStar(tex, w / 6, h / 2, 16, white);
-            tex.Apply();
-            string path = "Assets/Textures/Village/TexasFlag.png";
-            File.WriteAllBytes(path, tex.EncodeToPNG());
-            Object.DestroyImmediate(tex);
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.sRGBTexture = true;
-            importer.wrapMode = TextureWrapMode.Clamp;
-            importer.maxTextureSize = 256;
-            importer.SaveAndReimport();
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-        }
-
-        static void DrawStar(Texture2D tex, int cx, int cy, int r, Color c)
-        {
-            for (int y = cy - r; y <= cy + r; y++)
+            int minX = Mathf.Max(0, cx - outer - 1);
+            int maxX = Mathf.Min(tex.width - 1, cx + outer + 1);
+            int minY = Mathf.Max(0, cy - outer - 1);
+            int maxY = Mathf.Min(tex.height - 1, cy + outer + 1);
+            for (int y = minY; y <= maxY; y++)
             {
-                for (int x = cx - r; x <= cx + r; x++)
+                for (int x = minX; x <= maxX; x++)
                 {
-                    if (x < 0 || y < 0 || x >= tex.width || y >= tex.height)
-                        continue;
-                    float dx = (x - cx) / (float)r;
-                    float dy = (y - cy) / (float)r;
-                    float ang = Mathf.Atan2(dy, dx);
-                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
-                    float star = 0.45f + 0.35f * Mathf.Cos(5f * (ang + Mathf.PI * 0.5f));
-                    if (dist < star)
+                    if (PointInStar(pts, x + 0.5f, y + 0.5f))
                         tex.SetPixel(x, y, c);
                 }
             }
+        }
+
+        static bool PointInStar(Vector2[] pts, float x, float y)
+        {
+            bool inside = false;
+            for (int i = 0, j = pts.Length - 1; i < pts.Length; j = i++)
+            {
+                if (((pts[i].y > y) != (pts[j].y > y)) &&
+                    (x < (pts[j].x - pts[i].x) * (y - pts[i].y) / (pts[j].y - pts[i].y + 0.00001f) + pts[i].x))
+                    inside = !inside;
+            }
+
+            return inside;
         }
 
         static Texture2D StoneAlbedo(int size)
@@ -418,6 +650,11 @@ namespace SnowGlobe.Editor
             const int gh = 7;
             int scale = Mathf.Max(3, tex.height / 16);
             int totalW = text.Length * (gw + 1) * scale;
+            while (scale > 2 && totalW > tex.width - 16)
+            {
+                scale--;
+                totalW = text.Length * (gw + 1) * scale;
+            }
             int ox = (tex.width - totalW) / 2;
             int oy = (tex.height - gh * scale) / 2;
             for (int i = 0; i < text.Length; i++)
@@ -462,19 +699,25 @@ namespace SnowGlobe.Editor
                 case 'D': return new byte[] { 0x1E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1E };
                 case 'E': return new byte[] { 0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F };
                 case 'G': return new byte[] { 0x0E, 0x11, 0x10, 0x17, 0x11, 0x11, 0x0E };
+                case 'F': return new byte[] { 0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x10 };
                 case 'H': return new byte[] { 0x11, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11 };
                 case 'I': return new byte[] { 0x0E, 0x04, 0x04, 0x04, 0x04, 0x04, 0x0E };
+                case 'J': return new byte[] { 0x01, 0x01, 0x01, 0x01, 0x11, 0x11, 0x0E };
                 case 'K': return new byte[] { 0x11, 0x12, 0x14, 0x18, 0x14, 0x12, 0x11 };
                 case 'L': return new byte[] { 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1F };
                 case 'M': return new byte[] { 0x11, 0x1B, 0x15, 0x15, 0x11, 0x11, 0x11 };
                 case 'N': return new byte[] { 0x11, 0x19, 0x15, 0x13, 0x11, 0x11, 0x11 };
                 case 'O': return new byte[] { 0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E };
+                case 'P': return new byte[] { 0x1E, 0x11, 0x11, 0x1E, 0x10, 0x10, 0x10 };
+                case 'Q': return new byte[] { 0x0E, 0x11, 0x11, 0x11, 0x15, 0x12, 0x0D };
                 case 'R': return new byte[] { 0x1E, 0x11, 0x11, 0x1E, 0x14, 0x12, 0x11 };
                 case 'S': return new byte[] { 0x0F, 0x10, 0x10, 0x0E, 0x01, 0x01, 0x1E };
                 case 'T': return new byte[] { 0x1F, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04 };
                 case 'U': return new byte[] { 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E };
                 case 'V': return new byte[] { 0x11, 0x11, 0x11, 0x11, 0x11, 0x0A, 0x04 };
+                case 'W': return new byte[] { 0x11, 0x11, 0x11, 0x15, 0x15, 0x1B, 0x11 };
                 case 'Y': return new byte[] { 0x11, 0x11, 0x0A, 0x04, 0x04, 0x04, 0x04 };
+                case '&': return new byte[] { 0x0C, 0x12, 0x14, 0x08, 0x15, 0x12, 0x0D };
                 case ' ': return new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
                 default: return new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
             }
