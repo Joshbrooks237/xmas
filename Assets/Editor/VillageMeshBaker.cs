@@ -28,6 +28,11 @@ namespace SnowGlobe.Editor
             Draft(mat).AddBox(center, size);
         }
 
+        public void OrientedBox(Material mat, Vector3 center, Vector3 size, Quaternion rotation)
+        {
+            Draft(mat).AddOrientedBox(center, size, rotation);
+        }
+
         public void Cylinder(Material mat, Vector3 baseCenter, float radius, float height, int segments = 10)
         {
             Draft(mat).AddCylinder(baseCenter, radius, height, segments);

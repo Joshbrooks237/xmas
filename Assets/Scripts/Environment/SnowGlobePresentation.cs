@@ -11,9 +11,9 @@ namespace SnowGlobe
     {
         [SerializeField] Color fogColor = new Color(0.62f, 0.72f, 0.82f, 1f);
         [SerializeField] float fogDensity = 0.018f;
-        [SerializeField] Color ambientSky = new Color(0.42f, 0.50f, 0.62f);
-        [SerializeField] Color ambientEquator = new Color(0.28f, 0.30f, 0.34f);
-        [SerializeField] Color ambientGround = new Color(0.10f, 0.09f, 0.08f);
+        [SerializeField] Color ambientSky = new Color(0.48f, 0.56f, 0.68f);
+        [SerializeField] Color ambientEquator = new Color(0.34f, 0.36f, 0.40f);
+        [SerializeField] Color ambientGround = new Color(0.12f, 0.11f, 0.10f);
 
         void Awake()
         {
@@ -25,7 +25,7 @@ namespace SnowGlobe
             RenderSettings.ambientSkyColor = ambientSky;
             RenderSettings.ambientEquatorColor = ambientEquator;
             RenderSettings.ambientGroundColor = ambientGround;
-            RenderSettings.reflectionIntensity = 0.42f;
+            RenderSettings.reflectionIntensity = 0.54f;
 
             Camera cam = Camera.main;
             if (cam != null)

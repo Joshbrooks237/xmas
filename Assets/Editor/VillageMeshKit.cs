@@ -50,10 +50,10 @@ namespace SnowGlobe.Editor
                 int i = _v.Count;
                 _v.Add(a); _v.Add(b); _v.Add(c); _v.Add(d);
                 _n.Add(normal); _n.Add(normal); _n.Add(normal); _n.Add(normal);
-                _uv.Add(new Vector2(0f, 0f));
-                _uv.Add(new Vector2(1f, 0f));
-                _uv.Add(new Vector2(1f, 1f));
-                _uv.Add(new Vector2(0f, 1f));
+                _uv.Add(PlanarUv(a, normal));
+                _uv.Add(PlanarUv(b, normal));
+                _uv.Add(PlanarUv(c, normal));
+                _uv.Add(PlanarUv(d, normal));
                 _t.Add(i); _t.Add(i + 2); _t.Add(i + 1);
                 _t.Add(i); _t.Add(i + 3); _t.Add(i + 2);
             }
@@ -63,10 +63,46 @@ namespace SnowGlobe.Editor
                 int i = _v.Count;
                 _v.Add(a); _v.Add(b); _v.Add(c);
                 _n.Add(normal); _n.Add(normal); _n.Add(normal);
-                _uv.Add(new Vector2(0f, 0f));
-                _uv.Add(new Vector2(1f, 0f));
-                _uv.Add(new Vector2(0.5f, 1f));
+                _uv.Add(PlanarUv(a, normal));
+                _uv.Add(PlanarUv(b, normal));
+                _uv.Add(PlanarUv(c, normal));
                 _t.Add(i); _t.Add(i + 2); _t.Add(i + 1);
+            }
+
+            static Vector2 PlanarUv(Vector3 p, Vector3 normal)
+            {
+                const float scale = 9.2f;
+                Vector3 n = new Vector3(Mathf.Abs(normal.x), Mathf.Abs(normal.y), Mathf.Abs(normal.z));
+                if (n.y >= n.x && n.y >= n.z)
+                    return new Vector2(p.x, p.z) * scale;
+                if (n.x >= n.z)
+                    return new Vector2(p.z, p.y) * scale;
+                return new Vector2(p.x, p.y) * scale;
+            }
+
+            public void AddOrientedBox(Vector3 center, Vector3 size, Quaternion rotation)
+            {
+                Vector3 h = size * 0.5f;
+                Vector3[] c =
+                {
+                    rotation * new Vector3(-h.x, -h.y, -h.z),
+                    rotation * new Vector3(-h.x, -h.y, h.z),
+                    rotation * new Vector3(-h.x, h.y, -h.z),
+                    rotation * new Vector3(-h.x, h.y, h.z),
+                    rotation * new Vector3(h.x, -h.y, -h.z),
+                    rotation * new Vector3(h.x, -h.y, h.z),
+                    rotation * new Vector3(h.x, h.y, -h.z),
+                    rotation * new Vector3(h.x, h.y, h.z)
+                };
+                for (int i = 0; i < c.Length; i++)
+                    c[i] += center;
+
+                AddQuad(c[1], c[5], c[7], c[3], rotation * Vector3.forward);
+                AddQuad(c[4], c[0], c[2], c[6], rotation * Vector3.back);
+                AddQuad(c[5], c[4], c[6], c[7], rotation * Vector3.right);
+                AddQuad(c[0], c[1], c[3], c[2], rotation * Vector3.left);
+                AddQuad(c[2], c[3], c[7], c[6], rotation * Vector3.up);
+                AddQuad(c[0], c[4], c[5], c[1], rotation * Vector3.down);
             }
 
             public void AddBox(Vector3 center, Vector3 size)

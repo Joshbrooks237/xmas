@@ -103,6 +103,10 @@ namespace SnowGlobe.Editor
                         SweepInspectionCameras();
                         WriteDone("sweep\n" + SnapshotValues());
                         break;
+                    case "diagnose-lights":
+                        DiagnoseSharonLights();
+                        WriteDone("diagnose-lights\n" + SnapshotValues());
+                        break;
                     case "play-verify":
                         BeginPlay();
                         break;
@@ -222,7 +226,7 @@ namespace SnowGlobe.Editor
             go.transform.LookAt(look);
             var cam = go.AddComponent<Camera>();
             cam.enabled = false;
-            cam.fieldOfView = 36f;
+            cam.fieldOfView = 34f;
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 40f;
             cam.depth = -10f;
@@ -247,9 +251,16 @@ namespace SnowGlobe.Editor
                 return ClampInsideGlass(new Vector3(0.36f, 1.40f, 0.50f));
             }
 
-            look = home.transform.position + Vector3.up * 0.132f;
-            Vector3 pos = new Vector3(0.148f, 1.255f, 0.428f);
+            Vector3 viewDir = SharonViewDirection();
+            look = home.transform.position + Vector3.up * 0.097f;
+            Vector3 pos = home.transform.position + viewDir * 1.08f + Vector3.up * 0.26f;
             return ClampInsideGlass(pos);
+        }
+
+        static Vector3 SharonViewDirection()
+        {
+            // Keep the inspection on the open lanai side that previously revealed the porch and entrance.
+            return new Vector3(0.94f, 0f, -0.34f).normalized;
         }
 
         static Vector3 ComputeLanaiCamera(out Vector3 look)
@@ -258,12 +269,13 @@ namespace SnowGlobe.Editor
             if (home == null)
             {
                 look = new Vector3(-0.53f, 1.10f, 0.60f);
-                return ClampInsideGlass(new Vector3(-0.22f, 1.24f, 0.26f));
+                return ClampInsideGlass(new Vector3(-0.30f, 1.12f, 0.34f));
             }
 
             Vector3 facade = LanaiDirection(home.transform);
-            look = home.transform.position + Vector3.up * 0.072f - facade * 0.012f;
-            Vector3 pos = home.transform.position + facade * 0.62f + Vector3.up * 0.168f;
+            Vector3 side = Vector3.Cross(Vector3.up, facade).normalized;
+            look = home.transform.position + Vector3.up * 0.072f - facade * 0.020f;
+            Vector3 pos = home.transform.position + facade * 0.58f + side * 0.06f + Vector3.up * 0.125f;
             return ClampInsideGlass(pos);
         }
 
@@ -273,11 +285,12 @@ namespace SnowGlobe.Editor
             if (home == null)
             {
                 look = new Vector3(-0.50f, 1.12f, 0.55f);
-                return ClampInsideGlass(new Vector3(0.62f, 1.56f, 0.42f));
+                return ClampInsideGlass(new Vector3(0.02f, 1.50f, -0.70f));
             }
 
-            look = new Vector3(-0.52f, 1.12f, 0.58f);
-            Vector3 pos = new Vector3(-0.18f, 1.70f, -0.76f);
+            Vector3 viewDir = SharonViewDirection();
+            look = home.transform.position + Vector3.up * 0.075f;
+            Vector3 pos = home.transform.position + viewDir * 1.55f + Vector3.up * 0.42f;
             return ClampInsideGlass(pos);
         }
 
@@ -486,7 +499,7 @@ namespace SnowGlobe.Editor
                 inspect.transform.LookAt(look);
                 var inspectCam = inspect.GetComponent<Camera>();
                 if (inspectCam != null)
-                    inspectCam.fieldOfView = 36f;
+                    inspectCam.fieldOfView = 34f;
             }
             Vector3 lanaiLook;
             Vector3 lanaiCam = ComputeLanaiCamera(out lanaiLook);
@@ -496,13 +509,16 @@ namespace SnowGlobe.Editor
             float savedNear = cam.nearClipPlane;
             cam.nearClipPlane = 0.05f;
 
-            Capture(cam, "Assets/Generated/Sharon Benchmark/01-sharon-three-quarter-refine.png", threeQuarter, look, 36f);
-            Capture(cam, "Assets/Generated/Sharon Benchmark/02-sharon-lanai-interior-refine.png", lanaiCam, lanaiLook, 34f);
-            Capture(cam, "Assets/Generated/Sharon Benchmark/03-sharon-landscape-refine.png", landscapeCam, landscapeLook, 52f);
+            Capture(cam, "Assets/Generated/Sharon Benchmark/01-sharon-three-quarter-refine2.png", threeQuarter, look, 36f);
+            Capture(cam, "Assets/Generated/Sharon Benchmark/02-sharon-lanai-interior-refine2.png", lanaiCam, lanaiLook, 40f);
+            Capture(cam, "Assets/Generated/Sharon Benchmark/03-sharon-landscape-refine2.png", landscapeCam, landscapeLook, 42f);
+            Capture(cam, "Assets/Generated/Sharon Benchmark/04-sharon-globe-exterior-refine2.png", DefaultCamPos, DefaultLook, 30f);
 
-            File.Copy("Assets/Generated/Sharon Benchmark/01-sharon-three-quarter-refine.png", "Home Previews/Sharon-01-three-quarter-refine.png", true);
-            File.Copy("Assets/Generated/Sharon Benchmark/02-sharon-lanai-interior-refine.png", "Home Previews/Sharon-02-lanai-interior-refine.png", true);
-            File.Copy("Assets/Generated/Sharon Benchmark/03-sharon-landscape-refine.png", "Home Previews/Sharon-03-landscape-refine.png", true);
+            Directory.CreateDirectory("Home Previews/Visual Fidelity");
+            File.Copy("Assets/Generated/Sharon Benchmark/01-sharon-three-quarter-refine2.png", "Home Previews/Visual Fidelity/sharon-refine2-01-three-quarter.png", true);
+            File.Copy("Assets/Generated/Sharon Benchmark/02-sharon-lanai-interior-refine2.png", "Home Previews/Visual Fidelity/sharon-refine2-02-lanai.png", true);
+            File.Copy("Assets/Generated/Sharon Benchmark/03-sharon-landscape-refine2.png", "Home Previews/Visual Fidelity/sharon-refine2-03-landscape.png", true);
+            File.Copy("Assets/Generated/Sharon Benchmark/04-sharon-globe-exterior-refine2.png", "Home Previews/Visual Fidelity/sharon-refine2-04-globe-exterior.png", true);
 
             cam.nearClipPlane = savedNear;
             cam.fieldOfView = 30f;
@@ -527,6 +543,67 @@ namespace SnowGlobe.Editor
                               " rot=" + inspect.transform.eulerAngles.ToString("F1") +
                               " enabled=" + inspect.GetComponent<Camera>().enabled);
             File.WriteAllText("Logs/sharon-cameras.txt", sb.ToString());
+        }
+
+        static void DiagnoseSharonLights()
+        {
+            Camera cam = Camera.main;
+            if (cam == null)
+                throw new System.Exception("Main Camera missing.");
+
+            ApplyApprovedComposition();
+            Directory.CreateDirectory("Logs/sharon-lights");
+            Vector3 look;
+            Vector3 pos = ComputeThreeQuarterCamera(out look);
+            float savedNear = cam.nearClipPlane;
+            cam.nearClipPlane = 0.05f;
+
+            string[] names =
+            {
+                "Warm Interior Glow",
+                "Warm Fill",
+                "Cool Rim",
+                "Moon Key",
+                "Lanai Warm Light",
+                "Library Warm Light",
+                "Desk Warm Light",
+                "Interior Fill Light"
+            };
+
+            var lights = new Light[names.Length];
+            var wasEnabled = new bool[names.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                var go = GameObject.Find(names[i]);
+                lights[i] = go != null ? go.GetComponent<Light>() : null;
+                wasEnabled[i] = lights[i] != null && lights[i].enabled;
+            }
+
+            Capture(cam, "Logs/sharon-lights/00-all.png", pos, look, 34f);
+            for (int i = 0; i < names.Length; i++)
+            {
+                if (lights[i] == null)
+                    continue;
+                lights[i].enabled = false;
+                Capture(cam, "Logs/sharon-lights/" + (i + 1).ToString("00") + "-off-" + names[i].Replace(' ', '-') + ".png", pos, look, 34f);
+                lights[i].enabled = wasEnabled[i];
+            }
+
+            var sharon = GameObject.Find("Sharon Hawaiian Residence");
+            if (sharon != null)
+            {
+                var local = sharon.GetComponentsInChildren<Light>();
+                foreach (var light in local)
+                    light.enabled = false;
+                Capture(cam, "Logs/sharon-lights/20-sharon-locals-off.png", pos, look, 34f);
+                foreach (var light in local)
+                    light.enabled = true;
+            }
+
+            cam.nearClipPlane = savedNear;
+            cam.fieldOfView = 30f;
+            cam.transform.position = DefaultCamPos;
+            cam.transform.LookAt(DefaultLook);
         }
 
         static void SweepInspectionCameras()
@@ -573,9 +650,9 @@ namespace SnowGlobe.Editor
                 }
             }
 
-            float[] lanaiDist = { 0.50f, 0.60f, 0.70f };
-            float[] lanaiH = { 0.13f, 0.17f };
-            float[] lanaiRight = { 0.00f, 0.08f };
+            float[] lanaiDist = { 0.70f, 0.78f, 0.86f, 0.94f };
+            float[] lanaiH = { 0.11f, 0.13f, 0.15f };
+            float[] lanaiRight = { 0.00f, 0.06f, 0.10f };
             int li = 0;
             foreach (float dist in lanaiDist)
             {
@@ -596,14 +673,14 @@ namespace SnowGlobe.Editor
 
             Vector3[] landPos =
             {
+                new Vector3(0.531f, 1.435f, 0.335f),
+                new Vector3(0.480f, 1.480f, 0.280f),
+                new Vector3(0.560f, 1.400f, 0.390f),
+                new Vector3(0.420f, 1.520f, 0.220f),
                 origin + facade * 0.92f - right * 0.62f + Vector3.up * 0.42f,
                 origin + facade * 1.05f - right * 0.48f + Vector3.up * 0.38f,
-                origin + facade * 0.80f + right * 0.70f + Vector3.up * 0.40f,
-                origin + facade * 1.10f + Vector3.up * 0.48f,
-                new Vector3(-0.18f, 1.62f, -0.28f),
-                new Vector3(-0.55f, 1.58f, -0.22f),
-                new Vector3(0.05f, 1.64f, -0.18f),
-                new Vector3(-0.30f, 1.70f, -0.55f)
+                new Vector3(0.360f, 1.560f, 0.180f),
+                new Vector3(0.610f, 1.380f, 0.300f)
             };
             for (int i = 0; i < landPos.Length; i++)
             {

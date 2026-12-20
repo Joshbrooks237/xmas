@@ -27,12 +27,12 @@ Material:
     m_Floats:
     - _BaseAlpha: 0.028
     - _Cull: 2
-    - _FresnelIntensity: 0.72
-    - _FresnelPower: 5.2
-    - _ReflectionStrength: 0.22
-    - _RimAlpha: 0.62
-    - _Smoothness: 0.62
-    - _SpecularIntensity: 0.04
+    - _FresnelIntensity: 0.84
+    - _FresnelPower: 4.8
+    - _ReflectionStrength: 0.28
+    - _RimAlpha: 0.68
+    - _Smoothness: 0.70
+    - _SpecularIntensity: 0.05
     - _Thickness: 0.18
     m_Colors:
     - _Tint: {r: 0.7, g: 0.8399999, b: 0.93, a: 1}
