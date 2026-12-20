@@ -108,7 +108,7 @@ namespace SnowGlobe.Editor
                 Snow = SnowGlobeAssetFactory.SaveMaterial(SnowGlobeAssetFactory.CreateLit("Snow", Color.white, 0.02f, 0.38f, snowAlbedo, snowNormal), "Snow"),
                 Walnut = SnowGlobeAssetFactory.SaveMaterial(SnowGlobeAssetFactory.CreateLit("Walnut", Color.white, 0.08f, 0.42f, wood), "Walnut"),
                 Marble = SnowGlobeAssetFactory.SaveMaterial(SnowGlobeAssetFactory.CreateLit("Marble", Color.white, 0.18f, 0.72f, marble), "Marble"),
-                Gold = SnowGlobeAssetFactory.SaveMaterial(SnowGlobeAssetFactory.CreateLit("AntiqueGold", new Color(0.83f, 0.66f, 0.28f), 1f, 0.86f), "AntiqueGold"),
+                Gold = SnowGlobeAssetFactory.SaveMaterial(SnowGlobeAssetFactory.CreateLit("AntiqueGold", new Color(0.83f, 0.66f, 0.28f), 1f, 0.42f), "AntiqueGold"),
                 Bark = SnowGlobeAssetFactory.SaveMaterial(SnowGlobeAssetFactory.CreateLit("Bark", new Color(0.22f, 0.13f, 0.07f), 0.02f, 0.22f), "Bark"),
                 Evergreen = SnowGlobeAssetFactory.SaveMaterial(SnowGlobeAssetFactory.CreateLit("Evergreen", new Color(0.06f, 0.16f, 0.08f), 0.0f, 0.22f), "Evergreen"),
                 Ice = SnowGlobeAssetFactory.SaveMaterial(SnowGlobeAssetFactory.CreateLit("Ice", new Color(0.55f, 0.70f, 0.80f, 0.85f), 0.05f, 0.92f), "Ice"),
@@ -218,28 +218,28 @@ namespace SnowGlobe.Editor
             var warmLight = warm.AddComponent<Light>();
             warmLight.type = LightType.Point;
             warmLight.color = new Color(1f, 0.72f, 0.38f);
-            warmLight.intensity = 1.55f;
-            warmLight.range = 4.2f;
+            warmLight.intensity = 0.72f;
+            warmLight.range = 2.2f;
             warmLight.shadows = LightShadows.Soft;
 
             var fill = new GameObject("Warm Fill");
             fill.transform.SetParent(parent, false);
-            fill.transform.position = new Vector3(-1.1f, 1.6f, -1.4f);
+            fill.transform.position = new Vector3(-0.55f, 1.95f, -0.70f);
             var fillLight = fill.AddComponent<Light>();
             fillLight.type = LightType.Point;
             fillLight.color = new Color(1f, 0.78f, 0.52f);
-            fillLight.intensity = 1.15f;
-            fillLight.range = 5.5f;
+            fillLight.intensity = 0.7f;
+            fillLight.range = 2.4f;
             fillLight.shadows = LightShadows.None;
 
             var rim = new GameObject("Cool Rim");
             rim.transform.SetParent(parent, false);
-            rim.transform.position = new Vector3(1.6f, 3.1f, 1.5f);
+            rim.transform.position = new Vector3(3.6f, 4.6f, 3.2f);
             var rimLight = rim.AddComponent<Light>();
             rimLight.type = LightType.Point;
             rimLight.color = new Color(0.55f, 0.72f, 1f);
-            rimLight.intensity = 0.9f;
-            rimLight.range = 6f;
+            rimLight.intensity = 0.42f;
+            rimLight.range = 4.4f;
             rimLight.shadows = LightShadows.None;
 
             var probeGo = new GameObject("Globe Reflection Probe");
@@ -250,7 +250,7 @@ namespace SnowGlobe.Editor
             probe.refreshMode = ReflectionProbeRefreshMode.OnAwake;
             probe.resolution = 128;
             probe.size = new Vector3(6f, 6f, 6f);
-            probe.intensity = 1.05f;
+            probe.intensity = 0.55f;
             probe.hdr = true;
         }
 
@@ -386,7 +386,7 @@ namespace SnowGlobe.Editor
             main.startColor = new Color(1f, 1f, 1f, 0.9f);
             main.maxParticles = 420;
             main.simulationSpace = ParticleSystemSimulationSpace.Local;
-            main.gravityModifier = 0.035f;
+            main.gravityModifier = 0.028f;
             main.scalingMode = ParticleSystemScalingMode.Hierarchy;
 
             var emission = ps.emission;
@@ -395,7 +395,16 @@ namespace SnowGlobe.Editor
             var shape = ps.shape;
             shape.enabled = true;
             shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 1.15f;
+            shape.radius = 0.72f;
+
+            var collision = ps.collision;
+            collision.enabled = true;
+            collision.type = ParticleSystemCollisionType.World;
+            collision.mode = ParticleSystemCollisionMode.Collision3D;
+            collision.dampen = 1f;
+            collision.bounce = 0f;
+            collision.lifetimeLoss = 1f;
+            collision.quality = ParticleSystemCollisionQuality.High;
 
             var vel = ps.velocityOverLifetime;
             vel.enabled = true;
@@ -415,7 +424,7 @@ namespace SnowGlobe.Editor
             var renderer = go.GetComponent<ParticleSystemRenderer>();
             renderer.sharedMaterial = assets.Particle;
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
-            renderer.maxParticleSize = 0.08f;
+            renderer.maxParticleSize = 0.035f;
 
             go.AddComponent<SnowfallController>();
         }
@@ -465,9 +474,10 @@ namespace SnowGlobe.Editor
         {
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.Override(0.85f);
-            bloom.intensity.Override(0.28f);
-            bloom.scatter.Override(0.7f);
+            bloom.threshold.Override(1.05f);
+            bloom.intensity.Override(0.12f);
+            bloom.scatter.Override(0.55f);
+            bloom.clamp.Override(1.2f);
 
             var tone = profile.Add<Tonemapping>(true);
             tone.mode.Override(TonemappingMode.ACES);

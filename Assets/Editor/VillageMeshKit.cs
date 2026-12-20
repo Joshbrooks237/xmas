@@ -203,6 +203,109 @@ namespace SnowGlobe.Editor
                 AddQuad(bl, br, r1, r0, Vector3.Cross(br - bl, r0 - bl).normalized);
             }
 
+            public void AddThickHipRoof(float width, float depth, float wallTop, float rise, float overhang, float thickness, float fascia)
+            {
+                AddThickHipRoof(width, depth, wallTop, rise, overhang, thickness, fascia, true, true);
+            }
+
+            public void AddThickHipRoof(float width, float depth, float wallTop, float rise, float overhang, float thickness, float fascia, bool outer, bool soffit)
+            {
+                float hw = width * 0.5f + overhang;
+                float hd = depth * 0.5f + overhang;
+                float y0 = wallTop;
+                float y1 = wallTop + rise;
+                float ridge = Mathf.Clamp(width * 0.5f - depth * 0.22f, 0.028f, hw - 0.024f);
+                Vector3 fl = new Vector3(-hw, y0, -hd);
+                Vector3 fr = new Vector3(hw, y0, -hd);
+                Vector3 bl = new Vector3(-hw, y0, hd);
+                Vector3 br = new Vector3(hw, y0, hd);
+                Vector3 r0 = new Vector3(-ridge, y1, 0f);
+                Vector3 r1 = new Vector3(ridge, y1, 0f);
+
+                Vector3 nFront = Vector3.Cross(r0 - fl, fr - fl).normalized;
+                Vector3 nBack = Vector3.Cross(br - bl, r0 - bl).normalized;
+                Vector3 nLeft = Vector3.Cross(bl - fl, r0 - fl).normalized;
+                Vector3 nRight = Vector3.Cross(r1 - fr, br - fr).normalized;
+
+                if (outer)
+                {
+                    AddQuad(fl, r0, r1, fr, nFront);
+                    AddQuad(bl, br, r1, r0, nBack);
+                    AddTri(fl, bl, r0, nLeft);
+                    AddTri(fr, r1, br, nRight);
+                }
+
+                Vector3 drop = Vector3.down * thickness;
+                Vector3 flI = fl + drop;
+                Vector3 frI = fr + drop;
+                Vector3 blI = bl + drop;
+                Vector3 brI = br + drop;
+                Vector3 r0I = r0 + drop;
+                Vector3 r1I = r1 + drop;
+                if (soffit)
+                {
+                    AddQuad(frI, r1I, r0I, flI, -nFront);
+                    AddQuad(r0I, r1I, brI, blI, -nBack);
+                    AddTri(flI, r0I, blI, -nLeft);
+                    AddTri(frI, brI, r1I, -nRight);
+                }
+
+                if (outer)
+                {
+                    float yF = y0 - fascia;
+                    AddQuad(new Vector3(-hw, yF, -hd), new Vector3(hw, yF, -hd), fr, fl, Vector3.back);
+                    AddQuad(new Vector3(hw, yF, hd), new Vector3(-hw, yF, hd), bl, br, Vector3.forward);
+                    AddQuad(new Vector3(-hw, yF, hd), new Vector3(-hw, yF, -hd), fl, bl, Vector3.left);
+                    AddQuad(new Vector3(hw, yF, -hd), new Vector3(hw, yF, hd), br, fr, Vector3.right);
+
+                    AddQuad(fl, flI, frI, fr, Vector3.down);
+                    AddQuad(br, brI, blI, bl, Vector3.down);
+                    AddQuad(bl, blI, flI, fl, Vector3.down);
+                    AddQuad(fr, frI, brI, br, Vector3.down);
+                }
+            }
+
+            public void AddLeafletFrond(Vector3 origin, float length, float droop, Quaternion rotation, int leaflets)
+            {
+                leaflets = Mathf.Max(6, leaflets);
+                Vector3 prev = origin;
+                float prevR = 0.0034f;
+                for (int i = 1; i <= 7; i++)
+                {
+                    float t = i / 7f;
+                    Vector3 next = origin + rotation * new Vector3(0f, -droop * t * t, t * length);
+                    float r = Mathf.Lerp(0.0034f, 0.0012f, t);
+                    AddCylinderBetween(prev, next, prevR, r, 5);
+                    prev = next;
+                    prevR = r;
+                }
+
+                for (int i = 1; i <= leaflets; i++)
+                {
+                    float t = i / (float)(leaflets + 1);
+                    Vector3 center = origin + rotation * new Vector3(0f, -droop * t * t, t * length);
+                    float leafletLen = length * Mathf.Lerp(0.28f, 0.10f, t);
+                    float leafletW = leafletLen * 0.18f;
+                    float yaw = 58f + t * 10f;
+                    AddLeaflet(center, rotation * Quaternion.Euler(8f + t * 18f, yaw, 12f), leafletLen, leafletW);
+                    AddLeaflet(center, rotation * Quaternion.Euler(8f + t * 18f, -yaw, -12f), leafletLen, leafletW);
+                }
+            }
+
+            void AddLeaflet(Vector3 origin, Quaternion rotation, float length, float width)
+            {
+                Vector3 tip = origin + rotation * new Vector3(0f, -length * 0.18f, length);
+                Vector3 right = rotation * Vector3.right * width;
+                Vector3 mid = Vector3.Lerp(origin, tip, 0.45f);
+                Vector3 n = Vector3.Cross(tip - origin, right).normalized;
+                if (n.sqrMagnitude < 0.0001f)
+                    n = rotation * Vector3.up;
+                AddTri(origin, mid - right, tip, n);
+                AddTri(origin, tip, mid + right, n);
+                AddTri(origin, tip, mid - right, -n);
+                AddTri(origin, mid + right, tip, -n);
+            }
+
             public void AddShedRoof(float width, float depth, float wallTop, float rise, float overhang)
             {
                 float hw = width * 0.5f + overhang;
@@ -322,6 +425,67 @@ namespace SnowGlobe.Editor
                     Vector3 p1 = center + rot * new Vector3(Mathf.Cos(a1) * radius, 0f, Mathf.Sin(a1) * radius);
                     AddTri(center, p0, p1, normal.normalized);
                 }
+            }
+
+            public void AddFrond(Vector3 origin, float length, float width, float droop, Quaternion rotation)
+            {
+                const int segs = 6;
+                Vector3 prevL = origin;
+                Vector3 prevR = origin;
+                for (int i = 1; i <= segs; i++)
+                {
+                    float t = i / (float)segs;
+                    float w = width * (1f - t * 0.82f);
+                    Vector3 local = new Vector3(0f, -droop * t * t, t * length);
+                    Vector3 center = origin + rotation * local;
+                    Vector3 right = rotation * Vector3.right * w;
+                    Vector3 nextL = center - right;
+                    Vector3 nextR = center + right;
+                    Vector3 n = Vector3.Cross(nextR - prevL, nextL - prevL).normalized;
+                    if (n.sqrMagnitude < 0.0001f)
+                        n = rotation * Vector3.up;
+                    AddQuad(prevL, prevR, nextR, nextL, n);
+                    AddQuad(prevR, prevL, nextL, nextR, -n);
+                    prevL = nextL;
+                    prevR = nextR;
+                }
+            }
+
+            public void AddSteps(Vector3 origin, float width, int count, float rise, float run, Vector3 forward)
+            {
+                forward.y = 0f;
+                if (forward.sqrMagnitude < 0.0001f)
+                    forward = Vector3.back;
+                forward.Normalize();
+                Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
+                for (int i = 0; i < count; i++)
+                {
+                    Vector3 center = origin + forward * (run * (i + 0.5f)) + Vector3.up * (rise * (i + 0.5f));
+                    Vector3 size = new Vector3(
+                        Mathf.Abs(right.x) * width + Mathf.Abs(forward.x) * run,
+                        rise,
+                        Mathf.Abs(right.z) * width + Mathf.Abs(forward.z) * run);
+                    if (size.x < 0.004f) size.x = width;
+                    if (size.z < 0.004f) size.z = run;
+                    AddBox(center, size);
+                }
+            }
+
+            public void AddRailing(Vector3 a, Vector3 b, float height, float postEvery)
+            {
+                Vector3 delta = b - a;
+                float len = delta.magnitude;
+                if (len < 0.001f)
+                    return;
+                int posts = Mathf.Max(2, Mathf.RoundToInt(len / Mathf.Max(0.012f, postEvery)) + 1);
+                for (int i = 0; i < posts; i++)
+                {
+                    Vector3 p = Vector3.Lerp(a, b, i / (float)(posts - 1));
+                    AddCylinder(p, 0.0032f, height, 6);
+                }
+
+                AddCylinderBetween(a + Vector3.up * height, b + Vector3.up * height, 0.0034f, 0.0034f, 6);
+                AddCylinderBetween(a + Vector3.up * (height * 0.52f), b + Vector3.up * (height * 0.52f), 0.0024f, 0.0024f, 6);
             }
 
             public Mesh Bake(string name)

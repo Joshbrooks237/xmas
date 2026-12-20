@@ -63,6 +63,12 @@ namespace SnowGlobe.Editor
             public Material SignMaguire;
             public Material SignUncle;
             public Material FlagTexas;
+            public Material Shrub;
+            public Material Lantern;
+            public Material Driveway;
+            public Material RoofMetal;
+            public Material Mortar;
+            public Material FlowerWhite;
         }
 
         public static Palette CreatePalette()
@@ -90,30 +96,30 @@ namespace SnowGlobe.Editor
                 Snow = snow,
                 Bark = bark,
                 Evergreen = evergreen,
-                Stone = Lit("VillageStone", Color.white, 0.04f, 0.28f, stoneTex),
-                Timber = Lit("VillageTimber", Color.white, 0.03f, 0.32f, timberTex),
-                DarkTimber = Lit("VillageDarkTimber", new Color(0.18f, 0.10f, 0.06f), 0.04f, 0.28f),
-                Cedar = Lit("VillageCedar", Color.white, 0.03f, 0.30f, cedarTex),
-                TropicalWood = Lit("VillageTropicalWood", Color.white, 0.04f, 0.36f, tropicTex),
-                Shingle = Lit("VillageShingle", new Color(0.16f, 0.14f, 0.13f), 0.08f, 0.22f),
+                Stone = Lit("VillageStone", new Color(0.92f, 0.88f, 0.80f), 0.04f, 0.28f, stoneTex),
+                Timber = Lit("VillageTimber", new Color(0.95f, 0.82f, 0.68f), 0.03f, 0.32f, timberTex),
+                DarkTimber = Lit("VillageDarkTimber", new Color(0.28f, 0.16f, 0.09f), 0.04f, 0.28f),
+                Cedar = Lit("VillageCedar", new Color(0.96f, 0.78f, 0.58f), 0.03f, 0.30f, cedarTex),
+                TropicalWood = Lit("VillageTropicalWood", new Color(0.98f, 0.86f, 0.68f), 0.04f, 0.36f, tropicTex),
+                Shingle = Lit("VillageShingle", new Color(0.28f, 0.22f, 0.18f), 0.08f, 0.22f),
                 Slate = Lit("VillageSlate", new Color(0.22f, 0.24f, 0.26f), 0.12f, 0.34f),
                 Steel = Lit("VillageSteel", new Color(0.62f, 0.66f, 0.70f), 0.85f, 0.78f),
                 GlassPane = Lit("VillageGlassPane", new Color(0.42f, 0.58f, 0.70f), 0.15f, 0.92f),
-                WarmWindow = Emissive("VillageWarmWindow", new Color(1f, 0.72f, 0.38f), new Color(2.4f, 1.4f, 0.55f)),
-                CoolWindow = Emissive("VillageCoolWindow", new Color(0.72f, 0.86f, 1f), new Color(0.7f, 1.2f, 2.2f)),
-                TropicWindow = Emissive("VillageTropicWindow", new Color(1f, 0.82f, 0.48f), new Color(2.2f, 1.5f, 0.6f)),
-                HarveyWindow = Emissive("VillageHarveyWindow", new Color(1f, 0.70f, 0.36f), new Color(2.3f, 1.3f, 0.45f)),
-                RanchWindow = Emissive("VillageRanchWindow", new Color(1f, 0.68f, 0.32f), new Color(2.2f, 1.2f, 0.4f)),
-                WhiteTrim = Lit("VillageWhiteTrim", new Color(0.90f, 0.90f, 0.88f), 0.04f, 0.42f),
-                BurntOrange = Lit("VillageBurntOrange", new Color(0.78f, 0.32f, 0.08f), 0.05f, 0.40f),
+                WarmWindow = Emissive("VillageWarmWindow", new Color(1f, 0.78f, 0.42f), new Color(3.4f, 2.0f, 0.75f)),
+                CoolWindow = Emissive("VillageCoolWindow", new Color(0.72f, 0.88f, 1f), new Color(0.9f, 1.5f, 2.6f)),
+                TropicWindow = Emissive("VillageTropicWindow", new Color(1f, 0.86f, 0.52f), new Color(3.0f, 2.0f, 0.8f)),
+                HarveyWindow = Emissive("VillageHarveyWindow", new Color(1f, 0.74f, 0.38f), new Color(3.2f, 1.8f, 0.6f)),
+                RanchWindow = Emissive("VillageRanchWindow", new Color(1f, 0.72f, 0.36f), new Color(3.1f, 1.7f, 0.55f)),
+                WhiteTrim = Lit("VillageWhiteTrim", new Color(0.94f, 0.93f, 0.90f), 0.04f, 0.42f),
+                BurntOrange = Lit("VillageBurntOrange", new Color(0.86f, 0.36f, 0.08f), 0.05f, 0.42f),
                 UtGold = Lit("VillageUtGold", new Color(0.86f, 0.68f, 0.22f), 0.55f, 0.70f),
                 Maroon = Lit("VillageMaroon", new Color(0.38f, 0.08f, 0.12f), 0.06f, 0.38f),
                 Cream = Lit("VillageCream", new Color(0.90f, 0.86f, 0.76f), 0.03f, 0.36f),
                 PalmBark = Lit("VillagePalmBark", new Color(0.40f, 0.28f, 0.14f), 0.03f, 0.24f),
-                PalmLeaf = Lit("VillagePalmLeaf", new Color(0.12f, 0.38f, 0.16f), 0.02f, 0.28f),
+                PalmLeaf = Lit("VillagePalmLeaf", new Color(0.16f, 0.52f, 0.20f), 0.02f, 0.30f),
                 FlowerPink = Lit("VillageFlowerPink", new Color(0.86f, 0.32f, 0.48f), 0.02f, 0.40f),
                 FlowerYellow = Lit("VillageFlowerYellow", new Color(0.92f, 0.74f, 0.18f), 0.02f, 0.40f),
-                Ocean = Lit("VillageOcean", new Color(0.12f, 0.42f, 0.52f), 0.08f, 0.55f),
+                Ocean = Lit("VillageOcean", new Color(0.10f, 0.50f, 0.58f), 0.08f, 0.55f),
                 Path = Lit("VillagePath", Color.white, 0.04f, 0.22f, pathTex),
                 Courtyard = Lit("VillageCourtyard", Color.white, 0.05f, 0.30f, courtTex),
                 Bronze = Lit("VillageBronze", new Color(0.55f, 0.36f, 0.16f), 0.82f, 0.62f),
@@ -137,7 +143,13 @@ namespace SnowGlobe.Editor
                 SignHarvey = UnlitSign("SignHarvey", SignTexture("HARVEY", new Color(0.42f, 0.16f, 0.05f), new Color(0.96f, 0.90f, 0.78f))),
                 SignMaguire = UnlitSign("SignMaguire", SignTexture("MAGUIRE", new Color(0.22f, 0.12f, 0.06f), new Color(0.90f, 0.78f, 0.42f))),
                 SignUncle = UnlitSign("SignUncle", SignTexture("UNCLE DAVID", new Color(0.32f, 0.06f, 0.10f), new Color(0.94f, 0.92f, 0.88f))),
-                FlagTexas = UnlitSign("FlagTexas", TexasFlagTexture())
+                FlagTexas = UnlitSign("FlagTexas", TexasFlagTexture()),
+                Shrub = Lit("VillageShrub", new Color(0.08f, 0.22f, 0.10f), 0.02f, 0.24f),
+                Lantern = Emissive("VillageLantern", new Color(1f, 0.82f, 0.46f), new Color(3.6f, 2.1f, 0.7f)),
+                Driveway = Lit("VillageDriveway", new Color(0.28f, 0.29f, 0.31f), 0.08f, 0.28f),
+                RoofMetal = Lit("VillageRoofMetal", new Color(0.38f, 0.22f, 0.14f), 0.55f, 0.48f),
+                Mortar = Lit("VillageMortar", new Color(0.42f, 0.40f, 0.36f), 0.04f, 0.22f),
+                FlowerWhite = Lit("VillageFlowerWhite", new Color(0.94f, 0.92f, 0.86f), 0.02f, 0.42f)
             };
 
             AssetDatabase.SaveAssets();

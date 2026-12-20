@@ -462,17 +462,23 @@ namespace SnowGlobe.Editor
         {
             var shader = Shader.Find("SnowGlobe/Glass");
             var mat = new Material(shader) { name = name };
+            mat.SetFloat("_Smoothness", inner ? 0.55f : 0.62f);
             if (inner)
             {
                 mat.SetColor("_Tint", new Color(0.55f, 0.70f, 0.82f, 1f));
                 mat.SetFloat("_BaseAlpha", 0.012f);
-                mat.SetFloat("_RimAlpha", 0.22f);
-                mat.SetFloat("_FresnelIntensity", 0.75f);
-                mat.SetFloat("_ReflectionStrength", 0.40f);
+                mat.SetFloat("_RimAlpha", 0.16f);
+                mat.SetFloat("_FresnelIntensity", 0.42f);
+                mat.SetFloat("_ReflectionStrength", 0.12f);
+                mat.SetFloat("_SpecularIntensity", 0.02f);
                 mat.SetFloat("_Cull", (float)CullMode.Front);
             }
             else
             {
+                mat.SetFloat("_FresnelIntensity", 0.72f);
+                mat.SetFloat("_RimAlpha", 0.62f);
+                mat.SetFloat("_SpecularIntensity", 0.04f);
+                mat.SetFloat("_ReflectionStrength", 0.22f);
                 mat.SetFloat("_Cull", (float)CullMode.Back);
             }
             return mat;

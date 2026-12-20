@@ -36,10 +36,35 @@ namespace SnowGlobe
         Vector2 _lastPointer;
         float _idleTime;
         int _activeTouchId = -1;
+        bool _controlsActive = true;
+
+        public bool ControlsActive
+        {
+            get { return _controlsActive; }
+            set { _controlsActive = value; }
+        }
 
         public void SetTarget(Transform newTarget)
         {
             target = newTarget;
+        }
+
+        public void RestoreDefaultView()
+        {
+            _yaw = _targetYaw = yaw;
+            _pitch = _targetPitch = pitch;
+            _distance = _targetDistance = distance;
+            _dragging = false;
+            _idleTime = 0f;
+            ApplyOrbitPose();
+        }
+
+        void ApplyOrbitPose()
+        {
+            Vector3 focus = (target != null ? target.position : Vector3.zero) + targetOffset;
+            Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+            transform.position = focus + rotation * (Vector3.back * _distance);
+            transform.rotation = Quaternion.LookRotation(focus - transform.position, Vector3.up);
         }
 
         void Awake()
@@ -51,6 +76,9 @@ namespace SnowGlobe
 
         void LateUpdate()
         {
+            if (!_controlsActive)
+                return;
+
             HandlePointer();
             HandleZoom();
 

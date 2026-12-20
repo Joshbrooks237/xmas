@@ -25,7 +25,7 @@ namespace SnowGlobe
             RenderSettings.ambientSkyColor = ambientSky;
             RenderSettings.ambientEquatorColor = ambientEquator;
             RenderSettings.ambientGroundColor = ambientGround;
-            RenderSettings.reflectionIntensity = 1.05f;
+            RenderSettings.reflectionIntensity = 0.42f;
 
             Camera cam = Camera.main;
             if (cam != null)

@@ -1,27 +1,22 @@
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace SnowGlobe.Editor
 {
     /// <summary>
-    /// Builds reusable Phase 3 residence prefabs and village props from original geometry.
+    /// Builds Phase 4 residence prefabs and village props from original combined geometry.
     /// </summary>
     public static class VillageArchitecture
     {
         static VillageLook.Palette P;
-        static Mesh Quad;
-        static Mesh StarMesh;
-        static Mesh Cylinder8;
-        static Mesh Cylinder12;
 
         public static void BuildAllPrefabs(VillageLook.Palette palette)
         {
             P = palette;
-            Quad = VillageLook.SaveVillageMesh(SnowGlobeAssetFactory.CreateQuad("VillageQuad"), "VillageQuad");
-            StarMesh = VillageLook.SaveVillageMesh(VillageMeshKit.Star("VillageStar", 0.028f, 0.012f, 0.006f), "VillageStar");
-            Cylinder8 = VillageLook.SaveVillageMesh(VillageMeshKit.Cylinder("VillageCyl8", 0.5f, 1f, 8), "VillageCyl8");
-            Cylinder12 = VillageLook.SaveVillageMesh(VillageMeshKit.Cylinder("VillageCyl12", 0.5f, 1f, 12), "VillageCyl12");
+            VillageLook.SaveVillageMesh(SnowGlobeAssetFactory.CreateQuad("VillageQuad"), "VillageQuad");
+            VillageLook.SaveVillageMesh(VillageMeshKit.Star("VillageStar", 0.028f, 0.012f, 0.006f), "VillageStar");
+            VillageLook.SaveVillageMesh(VillageMeshKit.Cylinder("VillageCyl8", 0.5f, 1f, 8), "VillageCyl8");
+            VillageLook.SaveVillageMesh(VillageMeshKit.Cylinder("VillageCyl12", 0.5f, 1f, 12), "VillageCyl12");
 
             SavePrefab(BuildDavidDori(), "Assets/Prefabs/Village/BrooksDavidDori.prefab");
             SavePrefab(BuildRobert(), "Assets/Prefabs/Village/BrooksRobert.prefab");
@@ -40,487 +35,782 @@ namespace SnowGlobe.Editor
             SavePrefab(BuildNativity(), "Assets/Prefabs/Village/RanchNativity.prefab");
             SavePrefab(BuildCowboyTree(), "Assets/Prefabs/Village/CowboyChristmasTree.prefab");
             SavePrefab(BuildTropicalTree(), "Assets/Prefabs/Village/TropicalChristmasTree.prefab");
+            SavePrefab(BuildShrub(), "Assets/Prefabs/Village/VillageShrub.prefab");
+            SavePrefab(BuildFence(), "Assets/Prefabs/Village/VillageFence.prefab");
+            SavePrefab(BuildStreetLamp(), "Assets/Prefabs/Village/VillageStreetLamp.prefab");
             AssetDatabase.SaveAssets();
         }
 
         static GameObject BuildDavidDori()
         {
             var root = new GameObject("BrooksDavidDori");
-            Foundation(root, 0.20f, 0.15f, 0.018f, P.Stone);
-            Body(root, 0.18f, 0.13f, 0.09f, 0.018f, P.Stone);
-            Body(root, 0.175f, 0.125f, 0.055f, 0.108f, P.Timber);
-            TimberFrame(root, 0.18f, 0.13f, 0.09f, 0.108f);
-            Gable(root, 0.20f, 0.15f, 0.163f, 0.07f, P.Shingle, true);
-            Chimney(root, new Vector3(0.055f, 0.163f, 0.02f), 0.07f, P.Stone);
-            Door(root, new Vector3(0f, 0.018f, -0.066f), 0.028f, 0.048f, P.DarkTimber);
-            Window(root, new Vector3(-0.055f, 0.055f, -0.066f), 0.028f, 0.026f, P.WarmWindow, P.Timber);
-            Window(root, new Vector3(0.055f, 0.055f, -0.066f), 0.028f, 0.026f, P.WarmWindow, P.Timber);
-            Window(root, new Vector3(-0.05f, 0.125f, -0.064f), 0.024f, 0.022f, P.WarmWindow, P.Timber);
-            Window(root, new Vector3(0.05f, 0.125f, -0.064f), 0.024f, 0.022f, P.WarmWindow, P.Timber);
-            Window(root, new Vector3(-0.091f, 0.07f, 0f), 0.022f, 0.024f, P.WarmWindow, P.Timber, 90f);
-            Porch(root, 0.12f, 0.04f, 0.018f, P.Timber, P.Stone);
-            Wreath(root, new Vector3(0f, 0.055f, -0.072f), 0.012f, P.Wreath, P.OrnamentRed);
-            Garland(root, new Vector3(0f, 0.10f, -0.068f), 0.14f);
-            Woodpile(root, new Vector3(0.11f, 0.018f, 0.02f));
+            var b = new VillageMeshBaker();
+
+            b.Box(P.Stone, new Vector3(0f, 0.010f, 0f), new Vector3(0.208f, 0.020f, 0.158f));
+            b.Box(P.Mortar, new Vector3(0f, 0.021f, 0f), new Vector3(0.200f, 0.004f, 0.150f));
+            StoneWalls(b, 0.186f, 0.136f, 0.022f, 0.058f);
+            CornerQuoins(b, 0.186f, 0.136f, 0.022f, 0.058f);
+            b.Box(P.Timber, new Vector3(0f, 0.110f, 0f), new Vector3(0.176f, 0.058f, 0.126f));
+            TimberFrame(b, 0.176f, 0.126f, 0.058f, 0.081f);
+            Siding(b, P.Timber, 0.176f, 0.126f, 0.081f, 0.058f, false);
+
+            b.Gable(P.Shingle, 0.206f, 0.156f, 0.139f, 0.074f, 0.014f);
+            b.Gable(P.Snow, 0.150f, 0.112f, 0.168f, 0.040f, 0.006f);
+            b.Box(P.DarkTimber, new Vector3(0f, 0.214f, 0f), new Vector3(0.012f, 0.010f, 0.150f));
+            b.Box(P.Timber, new Vector3(0f, 0.168f, -0.078f), new Vector3(0.046f, 0.028f, 0.036f));
+            b.Gable(P.Shingle, 0.052f, 0.040f, 0.182f, 0.022f, 0.006f);
+            Window(b, new Vector3(0f, 0.168f, -0.096f), 0.018f, 0.016f, P.WarmWindow, P.Timber, 0f);
+
+            Chimney(b, new Vector3(0.058f, 0.139f, 0.018f), 0.078f, P.Stone);
+            Door(b, new Vector3(0f, 0.022f, -0.070f), 0.028f, 0.046f, P.DarkTimber);
+            Window(b, new Vector3(-0.054f, 0.050f, -0.070f), 0.026f, 0.024f, P.WarmWindow, P.Timber, 0f);
+            Window(b, new Vector3(0.054f, 0.050f, -0.070f), 0.026f, 0.024f, P.WarmWindow, P.Timber, 0f);
+            Window(b, new Vector3(-0.048f, 0.112f, -0.065f), 0.022f, 0.020f, P.WarmWindow, P.DarkTimber, 0f);
+            Window(b, new Vector3(0.048f, 0.112f, -0.065f), 0.022f, 0.020f, P.WarmWindow, P.DarkTimber, 0f);
+            Window(b, new Vector3(-0.094f, 0.052f, 0.000f), 0.020f, 0.022f, P.WarmWindow, P.Timber, 90f);
+            Window(b, new Vector3(0.094f, 0.112f, 0.010f), 0.018f, 0.018f, P.WarmWindow, P.DarkTimber, -90f);
+            Shutters(b, new Vector3(-0.054f, 0.050f, -0.072f), 0.026f, 0.024f, P.DarkTimber);
+            Shutters(b, new Vector3(0.054f, 0.050f, -0.072f), 0.026f, 0.024f, P.DarkTimber);
+
+            Porch(b, 0.128f, 0.046f, 0.022f, P.Timber, P.Stone, true);
+            b.Steps(P.Stone, new Vector3(0f, 0.000f, -0.118f), 0.046f, 3, 0.007f, 0.012f, Vector3.back);
+            Wreath(b, new Vector3(0f, 0.056f, -0.076f), 0.013f);
+            Garland(b, new Vector3(0f, 0.086f, -0.072f), 0.146f, P.Garland);
+            Lantern(b, new Vector3(-0.048f, 0.048f, -0.078f));
+            Lantern(b, new Vector3(0.048f, 0.048f, -0.078f));
+            Woodpile(b, new Vector3(0.112f, 0.022f, 0.018f));
+            b.Box(P.Snow, new Vector3(-0.070f, 0.026f, -0.086f), new Vector3(0.040f, 0.008f, 0.018f));
+            DressDavidDori(b);
+
+            b.Apply(root, "DavidDori");
             return root;
         }
 
         static GameObject BuildRobert()
         {
             var root = new GameObject("BrooksRobert");
-            Foundation(root, 0.22f, 0.14f, 0.012f, P.Steel);
-            Body(root, 0.20f, 0.12f, 0.07f, 0.012f, P.WhiteTrim);
-            // Curtain glass
-            Panel(root, "Glass Front", new Vector3(0f, 0.048f, -0.061f), new Vector3(0.16f, 0.055f, 0.004f), P.GlassPane);
-            Panel(root, "Glass Side", new Vector3(0.101f, 0.048f, 0f), new Vector3(0.004f, 0.055f, 0.09f), P.GlassPane);
-            // Cantilevered upper volume
-            Body(root, 0.16f, 0.10f, 0.045f, 0.082f, P.Steel);
-            Panel(root, "Upper Glass", new Vector3(0.01f, 0.104f, -0.051f), new Vector3(0.12f, 0.032f, 0.004f), P.CoolWindow);
-            FlatRoof(root, 0.22f, 0.14f, 0.082f, P.Steel);
-            FlatRoof(root, 0.17f, 0.11f, 0.128f, P.WhiteTrim);
-            Door(root, new Vector3(-0.06f, 0.012f, -0.062f), 0.024f, 0.046f, P.Steel);
-            Window(root, new Vector3(0.04f, 0.05f, -0.063f), 0.05f, 0.04f, P.CoolWindow, P.Steel);
-            // Electric-blue / silver holiday strip
-            Panel(root, "Blue Light Strip", new Vector3(0f, 0.078f, -0.064f), new Vector3(0.18f, 0.006f, 0.005f), P.CoolWindow);
-            Panel(root, "Glass Upper Band", new Vector3(0f, 0.104f, -0.052f), new Vector3(0.14f, 0.028f, 0.004f), P.GlassPane);
-            Panel(root, "Silver Planter L", new Vector3(-0.09f, 0.02f, -0.08f), new Vector3(0.03f, 0.016f, 0.02f), P.Chrome);
-            Panel(root, "Silver Planter R", new Vector3(0.09f, 0.02f, -0.08f), new Vector3(0.03f, 0.016f, 0.02f), P.Chrome);
-            // Subtle coin garden marker, original B disc, not a brand mark
-            var coin = Prim(root, "Garden Coin", PrimitiveType.Cylinder, new Vector3(0.08f, 0.018f, -0.09f), new Vector3(0.016f, 0.002f, 0.016f), P.Coin);
-            coin.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            var carport = Panel(root, "Carport", new Vector3(0.13f, 0.055f, 0.01f), new Vector3(0.07f, 0.004f, 0.10f), P.Steel);
-            carport.transform.localPosition = new Vector3(0.13f, 0.055f, 0.01f);
-            Prim(root, "Carport Post", PrimitiveType.Cylinder, new Vector3(0.155f, 0.028f, -0.03f), new Vector3(0.008f, 0.028f, 0.008f), P.Steel);
+            var b = new VillageMeshBaker();
+
+            b.Box(P.Steel, new Vector3(0f, 0.007f, 0f), new Vector3(0.226f, 0.014f, 0.148f));
+            b.Box(P.WhiteTrim, new Vector3(0f, 0.050f, 0.006f), new Vector3(0.198f, 0.072f, 0.118f));
+            b.Box(P.Slate, new Vector3(0.004f, 0.050f, -0.048f), new Vector3(0.160f, 0.052f, 0.008f));
+            b.Box(P.GlassPane, new Vector3(0.004f, 0.050f, -0.055f), new Vector3(0.168f, 0.058f, 0.006f));
+            b.Box(P.GlassPane, new Vector3(0.100f, 0.050f, 0.006f), new Vector3(0.006f, 0.058f, 0.096f));
+            Mullions(b, new Vector3(0.004f, 0.050f, -0.059f), 0.168f, 0.058f, 5, 3, P.Steel);
+            Mullions(b, new Vector3(0.104f, 0.050f, 0.006f), 0.096f, 0.058f, 3, 3, P.Steel, 90f);
+
+            b.Box(P.Steel, new Vector3(0.012f, 0.104f, 0.010f), new Vector3(0.158f, 0.044f, 0.100f));
+            b.Box(P.CoolWindow, new Vector3(0.012f, 0.104f, -0.042f), new Vector3(0.132f, 0.032f, 0.005f));
+            Mullions(b, new Vector3(0.012f, 0.104f, -0.045f), 0.132f, 0.032f, 4, 2, P.Chrome);
+            b.Box(P.Steel, new Vector3(0f, 0.090f, 0f), new Vector3(0.226f, 0.010f, 0.148f));
+            b.Box(P.WhiteTrim, new Vector3(0.012f, 0.130f, 0.010f), new Vector3(0.168f, 0.010f, 0.110f));
+            b.Box(P.Snow, new Vector3(0.012f, 0.137f, 0.010f), new Vector3(0.090f, 0.004f, 0.058f));
+
+            Door(b, new Vector3(-0.062f, 0.014f, -0.061f), 0.024f, 0.046f, P.Steel);
+            b.Box(P.CoolWindow, new Vector3(0f, 0.082f, -0.062f), new Vector3(0.186f, 0.005f, 0.004f));
+            b.Box(P.Chrome, new Vector3(-0.092f, 0.022f, -0.082f), new Vector3(0.030f, 0.016f, 0.020f));
+            b.Box(P.Chrome, new Vector3(0.092f, 0.022f, -0.082f), new Vector3(0.030f, 0.016f, 0.020f));
+            b.Sphere(P.Shrub, new Vector3(-0.092f, 0.034f, -0.082f), 0.010f);
+            b.Sphere(P.Shrub, new Vector3(0.092f, 0.034f, -0.082f), 0.010f);
+
+            b.Cylinder(P.Coin, new Vector3(0.078f, 0.016f, -0.094f), 0.009f, 0.003f, 12);
+            b.Box(P.Coin, new Vector3(0.078f, 0.018f, -0.094f), new Vector3(0.006f, 0.002f, 0.010f));
+
+            b.Box(P.Steel, new Vector3(0.132f, 0.056f, 0.012f), new Vector3(0.072f, 0.005f, 0.102f));
+            b.Cylinder(P.Steel, new Vector3(0.158f, 0.014f, -0.028f), 0.004f, 0.042f, 8);
+            b.Cylinder(P.Steel, new Vector3(0.158f, 0.014f, 0.050f), 0.004f, 0.042f, 8);
+            b.Box(P.Driveway, new Vector3(0.128f, 0.004f, -0.070f), new Vector3(0.070f, 0.006f, 0.078f));
+            b.Box(P.Chrome, new Vector3(0.150f, 0.028f, -0.092f), new Vector3(0.010f, 0.036f, 0.010f));
+            b.Box(P.CoolWindow, new Vector3(0.150f, 0.044f, -0.092f), new Vector3(0.008f, 0.006f, 0.008f));
+            b.CylinderBetween(P.DarkTimber, new Vector3(0.150f, 0.030f, -0.092f), new Vector3(0.132f, 0.016f, -0.078f), 0.002f, 0.002f, 6);
+
+            Lantern(b, new Vector3(-0.078f, 0.062f, -0.064f));
+            Lantern(b, new Vector3(0.070f, 0.062f, -0.064f));
+            b.Box(P.CoolWindow, new Vector3(-0.100f, 0.050f, -0.020f), new Vector3(0.004f, 0.010f, 0.018f));
+            b.Box(P.CoolWindow, new Vector3(-0.100f, 0.050f, 0.028f), new Vector3(0.004f, 0.010f, 0.018f));
+            DressRobert(b);
+
+            b.Apply(root, "Robert");
             return root;
         }
 
         static GameObject BuildSharon()
         {
-            var root = new GameObject("BrooksSharon");
-            // Raised lanai platform
-            Panel(root, "Lanai Deck", new Vector3(0f, 0.016f, 0f), new Vector3(0.22f, 0.016f, 0.16f), P.TropicalWood);
-            Body(root, 0.16f, 0.11f, 0.07f, 0.024f, P.TropicalWood);
-            Panel(root, "Ocean Band", new Vector3(0f, 0.04f, 0f), new Vector3(0.164f, 0.012f, 0.114f), P.Ocean);
-            Panel(root, "Cream Lanai Wall", new Vector3(0f, 0.07f, 0.04f), new Vector3(0.15f, 0.04f, 0.02f), P.Cream);
-            // Open-air posts
-            Post(root, new Vector3(-0.09f, 0.024f, -0.07f), 0.07f, P.TropicalWood);
-            Post(root, new Vector3(0.09f, 0.024f, -0.07f), 0.07f, P.TropicalWood);
-            Post(root, new Vector3(-0.09f, 0.024f, 0.07f), 0.07f, P.TropicalWood);
-            Post(root, new Vector3(0.09f, 0.024f, 0.07f), 0.07f, P.TropicalWood);
-            Hip(root, 0.24f, 0.18f, 0.094f, 0.035f, P.Ocean);
-            Door(root, new Vector3(0f, 0.024f, -0.056f), 0.026f, 0.046f, P.Ocean);
-            Window(root, new Vector3(-0.05f, 0.055f, -0.056f), 0.03f, 0.028f, P.TropicWindow, P.TropicalWood);
-            Window(root, new Vector3(0.05f, 0.055f, -0.056f), 0.03f, 0.028f, P.TropicWindow, P.TropicalWood);
-            // Legal library: shelves and bound volumes visible at the side opening
-            Panel(root, "Library Shelf", new Vector3(-0.078f, 0.055f, 0.01f), new Vector3(0.01f, 0.05f, 0.06f), P.DarkTimber);
-            Panel(root, "Law Volumes A", new Vector3(-0.074f, 0.048f, 0.00f), new Vector3(0.008f, 0.028f, 0.05f), P.Books);
-            Panel(root, "Law Volumes B", new Vector3(-0.074f, 0.072f, 0.00f), new Vector3(0.008f, 0.016f, 0.05f), P.Leather);
-            Panel(root, "Ocean Rail", new Vector3(0f, 0.038f, -0.078f), new Vector3(0.20f, 0.006f, 0.006f), P.Ocean);
-            FlowerBed(root, new Vector3(-0.08f, 0.02f, -0.09f));
-            FlowerBed(root, new Vector3(0.08f, 0.02f, -0.09f));
-            return root;
+            return SharonPavilionBuilder.BuildResidence(SharonPavilionBuilder.CreateMaterials());
         }
 
         static GameObject BuildHarvey(bool alan)
         {
             var root = new GameObject(alan ? "HarveyAlan" : "HarveyJohn");
-            float w = alan ? 0.17f : 0.19f;
-            float d = alan ? 0.13f : 0.14f;
-            Foundation(root, w + 0.02f, d + 0.02f, 0.014f, P.Stone);
-            Body(root, w, d, alan ? 0.085f : 0.10f, 0.014f, P.Cedar);
+            var b = new VillageMeshBaker();
+            float w = alan ? 0.168f : 0.192f;
+            float d = alan ? 0.128f : 0.140f;
+            float wallH = alan ? 0.086f : 0.078f;
+            float rise = alan ? 0.068f : 0.050f;
+            float wallTop = 0.014f + wallH;
+
+            b.Box(P.Stone, new Vector3(0f, 0.008f, 0f), new Vector3(w + 0.022f, 0.016f, d + 0.022f));
+            b.Box(P.Cedar, new Vector3(0f, 0.014f + wallH * 0.5f, 0f), new Vector3(w, wallH, d));
+            Siding(b, P.Cedar, w, d, 0.014f, wallH, alan);
+
             if (!alan)
             {
-                // John's house is an L with a side wing and dormer, distinct from Alan's simpler lodge
-                Body(root, 0.08f, 0.08f, 0.07f, 0.014f, P.Cedar, new Vector3(0.10f, 0f, 0.02f));
-                Panel(root, "Dormer", new Vector3(0f, 0.125f, -0.03f), new Vector3(0.05f, 0.03f, 0.04f), P.Cedar);
-                Gable(root, 0.055f, 0.045f, 0.14f, 0.025f, P.Shingle, true, new Vector3(0f, 0f, -0.03f));
+                b.Box(P.Cedar, new Vector3(0.102f, 0.050f, 0.022f), new Vector3(0.078f, 0.072f, 0.078f));
+                Siding(b, P.Cedar, 0.078f, 0.078f, 0.014f, 0.072f, false, new Vector3(0.102f, 0f, 0.022f));
+                b.Box(P.Cedar, new Vector3(0f, 0.128f, -0.028f), new Vector3(0.050f, 0.030f, 0.040f));
+                b.Gable(P.Shingle, 0.056f, 0.046f, 0.143f, 0.026f, 0.006f);
+                Window(b, new Vector3(0f, 0.128f, -0.050f), 0.018f, 0.016f, P.HarveyWindow, P.WhiteTrim, 0f);
+                b.Gable(P.Shingle, 0.086f, 0.086f, 0.086f, 0.032f, 0.008f);
             }
 
-            Gable(root, w + 0.02f, d + 0.02f, alan ? 0.099f : 0.114f, alan ? 0.065f : 0.055f, P.Shingle, true);
-            Chimney(root, new Vector3(alan ? -0.05f : 0.055f, alan ? 0.099f : 0.114f, 0.02f), 0.055f, P.Stone);
-            Door(root, new Vector3(alan ? -0.02f : 0.02f, 0.014f, -d * 0.5f - 0.001f), 0.026f, 0.046f, P.DarkTimber);
-            Window(root, new Vector3(alan ? 0.04f : -0.045f, 0.055f, -d * 0.5f - 0.001f), 0.028f, 0.026f, P.HarveyWindow, P.WhiteTrim);
-            Window(root, new Vector3(-0.045f, alan ? 0.055f : 0.07f, -d * 0.5f - 0.001f), 0.024f, 0.022f, P.HarveyWindow, P.WhiteTrim);
+            b.Gable(P.Shingle, w + 0.024f, d + 0.024f, wallTop, rise, 0.012f);
+            b.Gable(P.Snow, w * 0.70f, d * 0.70f, wallTop + rise * 0.40f, rise * 0.50f, 0.004f);
+            Chimney(b, new Vector3(alan ? -0.050f : 0.056f, wallTop, 0.018f), 0.056f, P.Stone);
+
+            float doorX = alan ? -0.022f : 0.022f;
+            Door(b, new Vector3(doorX, 0.014f, -d * 0.5f - 0.002f), 0.026f, 0.046f, P.DarkTimber);
+            Window(b, new Vector3(alan ? 0.042f : -0.046f, 0.056f, -d * 0.5f - 0.002f), 0.026f, 0.024f, P.HarveyWindow, P.WhiteTrim, 0f);
+            Window(b, new Vector3(alan ? -0.050f : 0.050f, alan ? 0.056f : 0.050f, -d * 0.5f - 0.002f), 0.022f, 0.020f, P.HarveyWindow, P.WhiteTrim, 0f);
             if (alan)
-                Window(root, new Vector3(0.086f, 0.055f, 0f), 0.022f, 0.024f, P.HarveyWindow, P.WhiteTrim, 90f);
-            Porch(root, w * 0.7f, 0.035f, 0.014f, P.Cedar, P.BurntOrange);
-            // UT-inspired original decorations: burnt orange shutters, gold star, horn wreath
-            Panel(root, "Orange Shutter L", new Vector3(-0.058f, 0.055f, -d * 0.5f - 0.004f), new Vector3(0.012f, 0.034f, 0.005f), P.BurntOrange);
-            Panel(root, "Orange Shutter R", new Vector3(0.058f, 0.055f, -d * 0.5f - 0.004f), new Vector3(0.012f, 0.034f, 0.005f), P.BurntOrange);
-            Panel(root, "Orange Door Surround", new Vector3(alan ? -0.02f : 0.02f, 0.04f, -d * 0.5f - 0.005f), new Vector3(0.036f, 0.05f, 0.003f), P.BurntOrange);
-            var star = MeshObj(root, "Gold Star", StarMesh, new Vector3(0f, alan ? 0.15f : 0.155f, -0.02f), Vector3.one * 1.6f, P.UtGold);
-            star.transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
-            HornWreath(root, new Vector3(alan ? -0.02f : 0.02f, 0.055f, -d * 0.5f - 0.008f));
-            GarlandColor(root, new Vector3(0f, 0.09f, -d * 0.5f - 0.004f), w * 0.85f, P.BurntOrange);
-            Panel(root, "White Band", new Vector3(0f, 0.04f, -d * 0.5f - 0.003f), new Vector3(w * 0.9f, 0.008f, 0.003f), P.WhiteTrim);
-            Panel(root, "Orange Fascia", new Vector3(0f, alan ? 0.098f : 0.113f, -d * 0.5f - 0.01f), new Vector3(w + 0.02f, 0.01f, 0.008f), P.BurntOrange);
-            Panel(root, "Gold Fascia", new Vector3(0f, alan ? 0.090f : 0.105f, -d * 0.5f - 0.01f), new Vector3(w + 0.02f, 0.004f, 0.006f), P.UtGold);
+            {
+                Window(b, new Vector3(0.086f, 0.056f, 0f), 0.020f, 0.022f, P.HarveyWindow, P.WhiteTrim, -90f);
+                Window(b, new Vector3(-0.086f, 0.056f, 0.010f), 0.018f, 0.020f, P.HarveyWindow, P.WhiteTrim, 90f);
+            }
+            else
+            {
+                Window(b, new Vector3(0.102f, 0.050f, -0.018f), 0.020f, 0.020f, P.HarveyWindow, P.WhiteTrim, -90f);
+                Window(b, new Vector3(-0.098f, 0.052f, 0.000f), 0.020f, 0.022f, P.HarveyWindow, P.WhiteTrim, 90f);
+            }
+
+            Shutters(b, new Vector3(alan ? 0.042f : -0.046f, 0.056f, -d * 0.5f - 0.004f), 0.026f, 0.024f, P.BurntOrange);
+            Shutters(b, new Vector3(alan ? -0.050f : 0.050f, alan ? 0.056f : 0.050f, -d * 0.5f - 0.004f), 0.022f, 0.020f, P.BurntOrange);
+
+            Porch(b, w * 0.72f, alan ? 0.038f : 0.034f, 0.014f, P.Cedar, P.BurntOrange, alan);
+            if (!alan)
+                b.Railing(P.WhiteTrim, new Vector3(-w * 0.28f, 0.014f, -d * 0.5f - 0.046f), new Vector3(w * 0.28f, 0.014f, -d * 0.5f - 0.046f), 0.020f, 0.024f);
+
+            b.Box(P.BurntOrange, new Vector3(doorX, 0.040f, -d * 0.5f - 0.006f), new Vector3(0.036f, 0.050f, 0.003f));
+            HornWreath(b, new Vector3(doorX, 0.056f, -d * 0.5f - 0.010f));
+            b.Star(P.UtGold, new Vector3(0f, wallTop + rise * 0.72f, -d * 0.5f - 0.012f), 0.016f, 0.007f, 0.004f);
+            Garland(b, new Vector3(0f, 0.090f, -d * 0.5f - 0.006f), w * 0.82f, P.BurntOrange);
+            b.Box(P.WhiteTrim, new Vector3(0f, 0.040f, -d * 0.5f - 0.004f), new Vector3(w * 0.90f, 0.006f, 0.003f));
+            b.Box(P.BurntOrange, new Vector3(0f, wallTop - 0.002f, -d * 0.5f - 0.010f), new Vector3(w + 0.018f, 0.008f, 0.006f));
+            b.Box(P.UtGold, new Vector3(0f, wallTop - 0.010f, -d * 0.5f - 0.010f), new Vector3(w + 0.018f, 0.003f, 0.005f));
+            Lantern(b, new Vector3(doorX - 0.028f, 0.046f, -d * 0.5f - 0.012f));
+            b.Sphere(P.Shrub, new Vector3(-w * 0.55f, 0.022f, -d * 0.55f), 0.016f);
+            b.Sphere(P.Shrub, new Vector3(w * 0.55f, 0.020f, -d * 0.52f), 0.014f);
+            b.Box(P.Snow, new Vector3(0.040f, 0.020f, -d * 0.62f), new Vector3(0.036f, 0.008f, 0.016f));
+            DressHarvey(b, alan, w, d);
+
+            b.Apply(root, alan ? "HarveyAlan" : "HarveyJohn");
             return root;
         }
 
         static GameObject BuildMaguire()
         {
             var root = new GameObject("MaguireRanch");
-            Foundation(root, 0.28f, 0.14f, 0.016f, P.Stone);
-            Body(root, 0.26f, 0.12f, 0.075f, 0.016f, P.Timber);
-            // Stone wainscot
-            Panel(root, "Stone Base", new Vector3(0f, 0.032f, 0f), new Vector3(0.262f, 0.032f, 0.122f), P.Stone);
-            Shed(root, 0.28f, 0.15f, 0.091f, 0.028f, P.Shingle);
-            Chimney(root, new Vector3(-0.09f, 0.091f, 0.01f), 0.06f, P.Stone);
-            Door(root, new Vector3(-0.04f, 0.016f, -0.061f), 0.028f, 0.046f, P.DarkTimber);
-            Window(root, new Vector3(0.04f, 0.052f, -0.061f), 0.03f, 0.026f, P.RanchWindow, P.Bronze);
-            Window(root, new Vector3(0.09f, 0.052f, -0.061f), 0.026f, 0.024f, P.RanchWindow, P.Bronze);
-            Window(root, new Vector3(-0.09f, 0.052f, -0.061f), 0.026f, 0.024f, P.RanchWindow, P.Bronze);
-            Porch(root, 0.24f, 0.04f, 0.016f, P.Timber, P.Bronze);
-            var star = MeshObj(root, "Texas Star", StarMesh, new Vector3(0.0f, 0.078f, -0.064f), Vector3.one * 1.15f, P.Bronze);
-            star.transform.localScale = Vector3.one * 1.2f;
-            // Hitching rail and wagon wheel
-            Panel(root, "Hitch Rail", new Vector3(0.12f, 0.03f, -0.09f), new Vector3(0.06f, 0.006f, 0.006f), P.DarkTimber);
-            var wheel = Prim(root, "Wagon Wheel", PrimitiveType.Cylinder, new Vector3(-0.14f, 0.03f, -0.04f), new Vector3(0.04f, 0.004f, 0.04f), P.DarkTimber);
-            wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            // Illuminated ranch cross, integrated landscaping
-            Panel(root, "Cross Upright", new Vector3(0.15f, 0.055f, 0.06f), new Vector3(0.008f, 0.07f, 0.008f), P.CrossGlow);
-            Panel(root, "Cross Beam", new Vector3(0.15f, 0.072f, 0.06f), new Vector3(0.032f, 0.008f, 0.008f), P.CrossGlow);
+            var b = new VillageMeshBaker();
+
+            b.Box(P.Stone, new Vector3(0f, 0.009f, 0f), new Vector3(0.286f, 0.018f, 0.148f));
+            b.Box(P.Timber, new Vector3(0f, 0.056f, 0f), new Vector3(0.262f, 0.076f, 0.122f));
+            b.Box(P.Stone, new Vector3(0f, 0.034f, 0f), new Vector3(0.266f, 0.034f, 0.126f));
+            Siding(b, P.Timber, 0.262f, 0.122f, 0.050f, 0.044f, false);
+            CornerQuoins(b, 0.266f, 0.126f, 0.018f, 0.034f);
+
+            b.Shed(P.RoofMetal, 0.286f, 0.156f, 0.094f, 0.030f, 0.014f);
+            b.Box(P.Snow, new Vector3(0f, 0.118f, 0.010f), new Vector3(0.200f, 0.006f, 0.090f));
+            Chimney(b, new Vector3(-0.092f, 0.094f, 0.012f), 0.062f, P.Stone);
+
+            Door(b, new Vector3(-0.040f, 0.018f, -0.063f), 0.028f, 0.046f, P.DarkTimber);
+            Window(b, new Vector3(0.042f, 0.054f, -0.063f), 0.028f, 0.024f, P.RanchWindow, P.Bronze, 0f);
+            Window(b, new Vector3(0.092f, 0.054f, -0.063f), 0.024f, 0.022f, P.RanchWindow, P.Bronze, 0f);
+            Window(b, new Vector3(-0.092f, 0.054f, -0.063f), 0.024f, 0.022f, P.RanchWindow, P.Bronze, 0f);
+            Window(b, new Vector3(0.132f, 0.054f, 0.000f), 0.020f, 0.022f, P.RanchWindow, P.Bronze, -90f);
+            Shutters(b, new Vector3(0.042f, 0.054f, -0.065f), 0.028f, 0.024f, P.DarkTimber);
+
+            Porch(b, 0.246f, 0.044f, 0.018f, P.Timber, P.Timber, true);
+            b.Railing(P.DarkTimber, new Vector3(-0.110f, 0.018f, -0.108f), new Vector3(-0.028f, 0.018f, -0.108f), 0.022f, 0.024f);
+            b.Railing(P.DarkTimber, new Vector3(0.028f, 0.018f, -0.108f), new Vector3(0.110f, 0.018f, -0.108f), 0.022f, 0.024f);
+            b.Steps(P.Stone, new Vector3(-0.040f, 0.000f, -0.112f), 0.040f, 2, 0.008f, 0.012f, Vector3.back);
+
+            b.Star(P.Bronze, new Vector3(0.000f, 0.080f, -0.066f), 0.014f, 0.006f, 0.004f);
+            b.Box(P.DarkTimber, new Vector3(0.124f, 0.032f, -0.096f), new Vector3(0.062f, 0.006f, 0.006f));
+            b.Cylinder(P.DarkTimber, new Vector3(0.096f, 0.018f, -0.096f), 0.004f, 0.028f, 8);
+            b.Cylinder(P.DarkTimber, new Vector3(0.152f, 0.018f, -0.096f), 0.004f, 0.028f, 8);
+            b.Torus(P.DarkTimber, new Vector3(-0.142f, 0.032f, -0.042f), 0.018f, 0.0035f, Vector3.right);
+            b.Cylinder(P.DarkTimber, new Vector3(-0.142f, 0.032f, -0.042f), 0.003f, 0.004f, 8);
+
+            b.Box(P.Stone, new Vector3(0.152f, 0.012f, 0.062f), new Vector3(0.028f, 0.016f, 0.028f));
+            b.Box(P.CrossGlow, new Vector3(0.152f, 0.058f, 0.062f), new Vector3(0.007f, 0.072f, 0.007f));
+            b.Box(P.CrossGlow, new Vector3(0.152f, 0.074f, 0.062f), new Vector3(0.034f, 0.007f, 0.007f));
+            Lantern(b, new Vector3(-0.070f, 0.050f, -0.070f));
+            Lantern(b, new Vector3(0.010f, 0.050f, -0.070f));
+            Garland(b, new Vector3(0f, 0.086f, -0.066f), 0.200f, P.Garland);
+            b.Sphere(P.Shrub, new Vector3(-0.150f, 0.022f, 0.050f), 0.016f);
+            Woodpile(b, new Vector3(0.150f, 0.018f, -0.020f));
+            DressMaguire(b);
+
+            b.Apply(root, "Maguire");
             return root;
         }
 
         static GameObject BuildCommunalTree()
         {
             var root = new GameObject("CommunalChristmasTree");
-            Prim(root, "Trunk", PrimitiveType.Cylinder, new Vector3(0f, 0.04f, 0f), new Vector3(0.03f, 0.04f, 0.03f), P.Bark);
-            for (int i = 0; i < 5; i++)
+            var b = new VillageMeshBaker();
+            b.Cylinder(P.Bark, new Vector3(0f, 0f, 0f), 0.016f, 0.080f, 10);
+            for (int i = 0; i < 6; i++)
             {
-                float y = 0.06f + i * 0.07f;
-                float s = 0.16f - i * 0.024f;
-                var foliage = MeshObj(root, "Foliage" + i, VillageLook.SaveVillageMesh(SnowGlobeAssetFactory.CreateCone(s, 0.12f, 10), "CommunalFoliage" + i),
-                    new Vector3(0f, y, 0f), Vector3.one, P.Evergreen);
-                MeshObj(foliage, "Snow", VillageLook.SaveVillageMesh(SnowGlobeAssetFactory.CreateCone(s * 0.72f, 0.04f, 10), "CommunalSnow" + i),
-                    new Vector3(0f, 0.08f, 0f), Vector3.one, P.Snow);
+                float y = 0.050f + i * 0.062f;
+                float s = 0.168f - i * 0.022f;
+                b.Cone(P.Evergreen, new Vector3(0f, y, 0f), s, 0.118f, 12);
+                b.Cone(P.Snow, new Vector3(0f, y + 0.078f, 0f), s * 0.70f, 0.036f, 10);
             }
 
-            var star = MeshObj(root, "Tree Star", StarMesh, new Vector3(0f, 0.44f, 0f), Vector3.one * 1.6f, P.OrnamentGold);
-            Color[] cols = { new Color(0.8f, 0.12f, 0.1f), new Color(0.85f, 0.7f, 0.2f), new Color(0.15f, 0.35f, 0.7f), new Color(0.8f, 0.8f, 0.85f) };
-            for (int i = 0; i < 14; i++)
+            b.Star(P.OrnamentGold, new Vector3(0f, 0.455f, 0f), 0.028f, 0.012f, 0.006f);
+            for (int i = 0; i < 18; i++)
             {
-                float a = i / 14f * Mathf.PI * 2f;
-                float y = 0.10f + (i % 5) * 0.055f;
-                float r = 0.09f - (i % 5) * 0.012f;
-                var orn = Prim(root, "Ornament" + i, PrimitiveType.Sphere, new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r), Vector3.one * 0.016f,
-                    i % 2 == 0 ? P.OrnamentRed : P.OrnamentGold);
-                orn.GetComponent<MeshRenderer>().sharedMaterial = i % 2 == 0 ? P.OrnamentRed : P.OrnamentGold;
+                float a = i / 18f * Mathf.PI * 2f;
+                float y = 0.090f + (i % 6) * 0.050f;
+                float r = 0.092f - (i % 6) * 0.011f;
+                Material mat = i % 3 == 0 ? P.OrnamentGold : (i % 3 == 1 ? P.OrnamentRed : P.Lantern);
+                b.Sphere(mat, new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r), 0.008f, 7, 5);
             }
 
+            b.Torus(P.Garland, new Vector3(0f, 0.120f, 0f), 0.078f, 0.006f, Vector3.up);
+            b.Torus(P.Garland, new Vector3(0f, 0.210f, 0f), 0.058f, 0.005f, Vector3.up);
+            b.Apply(root, "CommunalTree");
             return root;
         }
 
         static GameObject BuildPalm()
         {
-            var root = new GameObject("PalmTree");
-            for (int i = 0; i < 5; i++)
-            {
-                var seg = Prim(root, "Trunk" + i, PrimitiveType.Cylinder, new Vector3(i * 0.004f, 0.03f + i * 0.035f, 0f),
-                    new Vector3(0.018f - i * 0.0015f, 0.02f, 0.018f - i * 0.0015f), P.PalmBark);
-                seg.transform.localRotation = Quaternion.Euler(0f, 0f, -6f);
-            }
-
-            for (int i = 0; i < 8; i++)
-            {
-                float a = i / 8f * 360f;
-                var frond = Panel(root, "Frond" + i, new Vector3(0.045f, 0.195f, 0f), new Vector3(0.12f, 0.008f, 0.028f), P.PalmLeaf);
-                frond.transform.localRotation = Quaternion.Euler(28f, a, 8f);
-            }
-
-            return root;
+            return SharonPavilionBuilder.BuildPalm(SharonPavilionBuilder.CreateMaterials());
         }
 
         static GameObject BuildEv()
         {
             var root = new GameObject("ElectricSedan");
-            Panel(root, "Body", new Vector3(0f, 0.016f, 0f), new Vector3(0.07f, 0.016f, 0.032f), P.CarBody);
-            Panel(root, "Cabin", new Vector3(-0.004f, 0.028f, 0f), new Vector3(0.038f, 0.014f, 0.028f), P.GlassPane);
-            Panel(root, "Nose", new Vector3(0.032f, 0.014f, 0f), new Vector3(0.012f, 0.01f, 0.028f), P.Chrome);
-            Wheel(root, new Vector3(0.022f, 0.008f, 0.016f));
-            Wheel(root, new Vector3(0.022f, 0.008f, -0.016f));
-            Wheel(root, new Vector3(-0.022f, 0.008f, 0.016f));
-            Wheel(root, new Vector3(-0.022f, 0.008f, -0.016f));
-            Panel(root, "Blue Accent", new Vector3(0f, 0.012f, 0.0165f), new Vector3(0.05f, 0.003f, 0.002f), P.CoolWindow);
+            var b = new VillageMeshBaker();
+            b.Box(P.CarBody, new Vector3(0f, 0.016f, 0f), new Vector3(0.074f, 0.016f, 0.034f));
+            b.Box(P.CarBody, new Vector3(0.028f, 0.014f, 0f), new Vector3(0.018f, 0.010f, 0.030f));
+            b.Box(P.CarBody, new Vector3(-0.030f, 0.015f, 0f), new Vector3(0.014f, 0.012f, 0.030f));
+            b.Box(P.GlassPane, new Vector3(-0.002f, 0.028f, 0f), new Vector3(0.040f, 0.014f, 0.028f));
+            b.Box(P.Steel, new Vector3(-0.002f, 0.036f, 0f), new Vector3(0.036f, 0.004f, 0.026f));
+            b.Box(P.Chrome, new Vector3(0.036f, 0.014f, 0f), new Vector3(0.006f, 0.006f, 0.028f));
+            b.Box(P.CoolWindow, new Vector3(0.036f, 0.016f, 0.010f), new Vector3(0.004f, 0.004f, 0.006f));
+            b.Box(P.CoolWindow, new Vector3(0.036f, 0.016f, -0.010f), new Vector3(0.004f, 0.004f, 0.006f));
+            b.Box(P.CoolWindow, new Vector3(0f, 0.012f, 0.017f), new Vector3(0.052f, 0.003f, 0.002f));
+            Wheel(b, new Vector3(0.022f, 0.008f, 0.017f));
+            Wheel(b, new Vector3(0.022f, 0.008f, -0.017f));
+            Wheel(b, new Vector3(-0.022f, 0.008f, 0.017f));
+            Wheel(b, new Vector3(-0.022f, 0.008f, -0.017f));
+            b.Apply(root, "Sedan");
             return root;
         }
 
         static GameObject BuildTruck()
         {
             var root = new GameObject("PickupTruck");
-            Panel(root, "Cab", new Vector3(-0.012f, 0.022f, 0f), new Vector3(0.032f, 0.024f, 0.034f), P.TruckBody);
-            Panel(root, "Bed", new Vector3(0.024f, 0.016f, 0f), new Vector3(0.036f, 0.014f, 0.034f), P.TruckBody);
-            Panel(root, "Cabin Glass", new Vector3(-0.012f, 0.03f, 0f), new Vector3(0.022f, 0.012f, 0.03f), P.GlassPane);
-            Wheel(root, new Vector3(0.02f, 0.009f, 0.018f));
-            Wheel(root, new Vector3(0.02f, 0.009f, -0.018f));
-            Wheel(root, new Vector3(-0.02f, 0.009f, 0.018f));
-            Wheel(root, new Vector3(-0.02f, 0.009f, -0.018f));
+            var b = new VillageMeshBaker();
+            b.Box(P.TruckBody, new Vector3(-0.014f, 0.020f, 0f), new Vector3(0.034f, 0.018f, 0.034f));
+            b.Box(P.TruckBody, new Vector3(-0.014f, 0.032f, 0f), new Vector3(0.030f, 0.016f, 0.032f));
+            b.Box(P.GlassPane, new Vector3(-0.014f, 0.034f, 0f), new Vector3(0.022f, 0.012f, 0.028f));
+            b.Box(P.TruckBody, new Vector3(0.024f, 0.016f, 0f), new Vector3(0.038f, 0.012f, 0.034f));
+            b.Box(P.DarkTimber, new Vector3(0.024f, 0.024f, 0.016f), new Vector3(0.036f, 0.010f, 0.003f));
+            b.Box(P.DarkTimber, new Vector3(0.024f, 0.024f, -0.016f), new Vector3(0.036f, 0.010f, 0.003f));
+            b.Box(P.DarkTimber, new Vector3(0.042f, 0.024f, 0f), new Vector3(0.003f, 0.010f, 0.032f));
+            b.Box(P.Chrome, new Vector3(-0.032f, 0.014f, 0f), new Vector3(0.006f, 0.006f, 0.032f));
+            b.Box(P.RanchWindow, new Vector3(-0.032f, 0.018f, 0.010f), new Vector3(0.003f, 0.004f, 0.006f));
+            b.Box(P.RanchWindow, new Vector3(-0.032f, 0.018f, -0.010f), new Vector3(0.003f, 0.004f, 0.006f));
+            b.Torus(P.Wreath, new Vector3(-0.033f, 0.020f, 0f), 0.007f, 0.002f, Vector3.right);
+            Wheel(b, new Vector3(0.022f, 0.009f, 0.018f));
+            Wheel(b, new Vector3(0.022f, 0.009f, -0.018f));
+            Wheel(b, new Vector3(-0.020f, 0.009f, 0.018f));
+            Wheel(b, new Vector3(-0.020f, 0.009f, -0.018f));
+            b.Apply(root, "Truck");
             return root;
         }
 
         static GameObject BuildTravelStop()
         {
             var root = new GameObject("TravelStop");
-            Panel(root, "Pad", new Vector3(0f, 0.006f, 0f), new Vector3(0.12f, 0.008f, 0.08f), P.Path);
-            Panel(root, "Canopy", new Vector3(0f, 0.055f, 0f), new Vector3(0.10f, 0.006f, 0.06f), P.WhiteTrim);
-            Post(root, new Vector3(-0.04f, 0.01f, -0.02f), 0.045f, P.Steel);
-            Post(root, new Vector3(0.04f, 0.01f, -0.02f), 0.045f, P.Steel);
-            Post(root, new Vector3(-0.04f, 0.01f, 0.02f), 0.045f, P.Steel);
-            Post(root, new Vector3(0.04f, 0.01f, 0.02f), 0.045f, P.Steel);
-            Panel(root, "Pump A", new Vector3(-0.02f, 0.022f, 0f), new Vector3(0.012f, 0.028f, 0.01f), P.TexasRed);
-            Panel(root, "Pump B", new Vector3(0.02f, 0.022f, 0f), new Vector3(0.012f, 0.028f, 0.01f), P.TexasRed);
-            // Original festive beaver mascot, not a brand logo
-            Prim(root, "Beaver Body", PrimitiveType.Sphere, new Vector3(0.055f, 0.028f, -0.03f), new Vector3(0.028f, 0.032f, 0.022f), P.Beaver);
-            Prim(root, "Beaver Head", PrimitiveType.Sphere, new Vector3(0.055f, 0.048f, -0.03f), new Vector3(0.02f, 0.018f, 0.018f), P.Beaver);
-            Panel(root, "Beaver Teeth", new Vector3(0.055f, 0.044f, -0.02f), new Vector3(0.008f, 0.006f, 0.004f), P.WhiteTrim);
-            Panel(root, "Beaver Cap", new Vector3(0.055f, 0.058f, -0.03f), new Vector3(0.022f, 0.008f, 0.02f), P.BeaverCap);
-            Panel(root, "Beaver Scarf", new Vector3(0.055f, 0.038f, -0.03f), new Vector3(0.024f, 0.006f, 0.02f), P.OrnamentRed);
-            Panel(root, "Festive Lights", new Vector3(0f, 0.052f, -0.03f), new Vector3(0.09f, 0.003f, 0.003f), P.WarmWindow);
+            var b = new VillageMeshBaker();
+            b.Box(P.Path, new Vector3(0f, 0.004f, 0f), new Vector3(0.124f, 0.008f, 0.084f));
+            b.Box(P.Cream, new Vector3(-0.018f, 0.028f, 0.018f), new Vector3(0.070f, 0.040f, 0.036f));
+            b.Box(P.TexasRed, new Vector3(-0.018f, 0.050f, 0.018f), new Vector3(0.074f, 0.006f, 0.040f));
+            b.Box(P.WarmWindow, new Vector3(-0.018f, 0.030f, -0.001f), new Vector3(0.028f, 0.018f, 0.004f));
+            b.Box(P.DarkTimber, new Vector3(-0.040f, 0.022f, -0.001f), new Vector3(0.012f, 0.024f, 0.004f));
+            b.Box(P.WhiteTrim, new Vector3(0.010f, 0.056f, -0.004f), new Vector3(0.104f, 0.006f, 0.062f));
+            b.Box(P.TexasRed, new Vector3(0.010f, 0.060f, -0.004f), new Vector3(0.108f, 0.004f, 0.066f));
+            Post(b, new Vector3(-0.036f, 0.008f, -0.026f), 0.048f, P.Steel);
+            Post(b, new Vector3(0.048f, 0.008f, -0.026f), 0.048f, P.Steel);
+            Post(b, new Vector3(-0.036f, 0.008f, 0.018f), 0.048f, P.Steel);
+            Post(b, new Vector3(0.048f, 0.008f, 0.018f), 0.048f, P.Steel);
+            b.Box(P.TexasRed, new Vector3(-0.012f, 0.024f, -0.010f), new Vector3(0.012f, 0.028f, 0.010f));
+            b.Box(P.TexasRed, new Vector3(0.024f, 0.024f, -0.010f), new Vector3(0.012f, 0.028f, 0.010f));
+            b.Box(P.WarmWindow, new Vector3(0.010f, 0.052f, -0.034f), new Vector3(0.092f, 0.003f, 0.003f));
+
+            Vector3 beaver = new Vector3(0.058f, 0f, -0.032f);
+            b.Sphere(P.Beaver, beaver + new Vector3(0f, 0.028f, 0f), 0.014f, 8, 6);
+            b.Sphere(P.Beaver, beaver + new Vector3(0f, 0.048f, 0f), 0.011f, 8, 6);
+            b.Sphere(P.Beaver, beaver + new Vector3(-0.008f, 0.056f, 0f), 0.005f);
+            b.Sphere(P.Beaver, beaver + new Vector3(0.008f, 0.056f, 0f), 0.005f);
+            b.Box(P.WhiteTrim, beaver + new Vector3(0f, 0.044f, 0.010f), new Vector3(0.008f, 0.006f, 0.004f));
+            b.Box(P.BeaverCap, beaver + new Vector3(0f, 0.058f, 0f), new Vector3(0.022f, 0.008f, 0.020f));
+            b.Box(P.OrnamentRed, beaver + new Vector3(0f, 0.038f, 0f), new Vector3(0.024f, 0.006f, 0.018f));
+            b.CylinderBetween(P.Beaver, beaver + new Vector3(0.010f, 0.022f, -0.008f), beaver + new Vector3(0.022f, 0.016f, -0.016f), 0.004f, 0.007f, 6);
+            b.Sphere(P.OrnamentGold, beaver + new Vector3(0.012f, 0.030f, 0.008f), 0.003f);
+            b.Apply(root, "TravelStop");
             return root;
         }
 
         static GameObject BuildBrooksCrest()
         {
             var root = new GameObject("BrooksCrest");
-            Panel(root, "Stone Pier L", new Vector3(-0.05f, 0.04f, 0f), new Vector3(0.028f, 0.08f, 0.028f), P.Stone);
-            Panel(root, "Stone Pier R", new Vector3(0.05f, 0.04f, 0f), new Vector3(0.028f, 0.08f, 0.028f), P.Stone);
-            Panel(root, "Lintel", new Vector3(0f, 0.085f, 0f), new Vector3(0.13f, 0.016f, 0.03f), P.Stone);
-            var plaque = MeshObj(root, "BROOKS Plaque", Quad, new Vector3(0f, 0.055f, -0.016f), new Vector3(0.09f, 0.028f, 1f), P.SignBrooks);
-            plaque.transform.localRotation = Quaternion.identity;
-            MeshObj(root, "Crest Star", StarMesh, new Vector3(0f, 0.10f, -0.01f), Vector3.one * 0.7f, P.OrnamentGold);
+            var b = new VillageMeshBaker();
+            b.Box(P.Stone, new Vector3(-0.052f, 0.042f, 0f), new Vector3(0.030f, 0.084f, 0.030f));
+            b.Box(P.Stone, new Vector3(0.052f, 0.042f, 0f), new Vector3(0.030f, 0.084f, 0.030f));
+            CornerQuoins(b, 0.030f, 0.030f, 0.000f, 0.084f, new Vector3(-0.052f, 0f, 0f));
+            CornerQuoins(b, 0.030f, 0.030f, 0.000f, 0.084f, new Vector3(0.052f, 0f, 0f));
+            b.Box(P.Stone, new Vector3(0f, 0.090f, 0f), new Vector3(0.136f, 0.018f, 0.032f));
+            b.Box(P.Snow, new Vector3(0f, 0.102f, 0f), new Vector3(0.140f, 0.006f, 0.034f));
+            b.Star(P.OrnamentGold, new Vector3(0f, 0.112f, -0.012f), 0.012f, 0.005f, 0.004f);
+            Lantern(b, new Vector3(-0.052f, 0.078f, -0.018f));
+            Lantern(b, new Vector3(0.052f, 0.078f, -0.018f));
+            b.Apply(root, "Crest");
+
+            var plaque = new GameObject("BROOKS Plaque");
+            plaque.transform.SetParent(root.transform, false);
+            plaque.transform.localPosition = new Vector3(0f, 0.056f, -0.018f);
+            plaque.transform.localScale = new Vector3(0.092f, 0.028f, 1f);
+            plaque.AddComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Meshes/Village/VillageQuad.asset");
+            plaque.AddComponent<MeshRenderer>().sharedMaterial = P.SignBrooks;
             return root;
         }
 
         static GameObject BuildSign(string name, Material sign, Material postMat)
         {
             var root = new GameObject(name);
-            Post(root, new Vector3(-0.03f, 0f, 0f), 0.05f, postMat);
-            Post(root, new Vector3(0.03f, 0f, 0f), 0.05f, postMat);
-            MeshObj(root, "Board", Quad, new Vector3(0f, 0.055f, -0.004f), new Vector3(0.08f, 0.024f, 1f), sign);
+            var b = new VillageMeshBaker();
+            Post(b, new Vector3(-0.032f, 0f, 0f), 0.054f, postMat);
+            Post(b, new Vector3(0.032f, 0f, 0f), 0.054f, postMat);
+            b.Box(P.Snow, new Vector3(0f, 0.056f, 0f), new Vector3(0.078f, 0.004f, 0.008f));
+            b.Apply(root, name.Replace(" ", ""));
+            var board = new GameObject("Board");
+            board.transform.SetParent(root.transform, false);
+            board.transform.localPosition = new Vector3(0f, 0.056f, -0.005f);
+            board.transform.localScale = new Vector3(0.082f, 0.024f, 1f);
+            board.AddComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Meshes/Village/VillageQuad.asset");
+            board.AddComponent<MeshRenderer>().sharedMaterial = sign;
             return root;
         }
 
         static GameObject BuildNativity()
         {
             var root = new GameObject("RanchNativity");
-            Panel(root, "Stable Floor", new Vector3(0f, 0.006f, 0f), new Vector3(0.07f, 0.008f, 0.05f), P.Timber);
-            Panel(root, "Stable Back", new Vector3(0f, 0.028f, 0.02f), new Vector3(0.07f, 0.04f, 0.006f), P.Timber);
-            Gable(root, 0.075f, 0.055f, 0.048f, 0.018f, P.Shingle, false);
-            // Simple original figures: adult silhouettes and a manger, respectful landscaping
-            Prim(root, "Figure Left", PrimitiveType.Capsule, new Vector3(-0.016f, 0.022f, 0f), new Vector3(0.01f, 0.016f, 0.01f), P.Cream);
-            Prim(root, "Figure Right", PrimitiveType.Capsule, new Vector3(0.016f, 0.022f, 0f), new Vector3(0.01f, 0.016f, 0.01f), P.Leather);
-            Panel(root, "Manger", new Vector3(0f, 0.012f, -0.006f), new Vector3(0.018f, 0.008f, 0.012f), P.DarkTimber);
-            Prim(root, "Manger Glow", PrimitiveType.Sphere, new Vector3(0f, 0.016f, -0.006f), Vector3.one * 0.008f, P.WarmWindow);
+            var b = new VillageMeshBaker();
+            b.Box(P.Timber, new Vector3(0f, 0.005f, 0f), new Vector3(0.078f, 0.010f, 0.056f));
+            b.Box(P.Timber, new Vector3(0f, 0.030f, 0.024f), new Vector3(0.078f, 0.042f, 0.006f));
+            b.Box(P.Timber, new Vector3(-0.036f, 0.028f, 0.004f), new Vector3(0.006f, 0.040f, 0.046f));
+            b.Box(P.Timber, new Vector3(0.036f, 0.028f, 0.004f), new Vector3(0.006f, 0.040f, 0.046f));
+            Post(b, new Vector3(-0.034f, 0.010f, -0.022f), 0.040f, P.DarkTimber);
+            Post(b, new Vector3(0.034f, 0.010f, -0.022f), 0.040f, P.DarkTimber);
+            b.Gable(P.Shingle, 0.086f, 0.062f, 0.050f, 0.020f, 0.006f);
+            b.Box(P.Snow, new Vector3(0f, 0.066f, 0f), new Vector3(0.050f, 0.004f, 0.030f));
+
+            b.Cylinder(P.Cream, new Vector3(-0.016f, 0.010f, 0.002f), 0.005f, 0.022f, 8);
+            b.Sphere(P.Cream, new Vector3(-0.016f, 0.036f, 0.002f), 0.006f);
+            b.Cylinder(P.Leather, new Vector3(0.016f, 0.010f, 0.002f), 0.005f, 0.022f, 8);
+            b.Sphere(P.Leather, new Vector3(0.016f, 0.036f, 0.002f), 0.006f);
+            b.Box(P.DarkTimber, new Vector3(0f, 0.014f, -0.008f), new Vector3(0.020f, 0.008f, 0.012f));
+            b.Sphere(P.WarmWindow, new Vector3(0f, 0.020f, -0.008f), 0.005f);
+            b.Sphere(P.Cream, new Vector3(-0.026f, 0.016f, -0.016f), 0.006f);
+            b.Sphere(P.Cream, new Vector3(0.026f, 0.016f, -0.016f), 0.006f);
+            b.Sphere(P.Lantern, new Vector3(0f, 0.058f, 0.000f), 0.004f);
+            b.Apply(root, "Nativity");
             return root;
         }
 
         static GameObject BuildCowboyTree()
         {
             var root = new GameObject("CowboyChristmasTree");
-            Prim(root, "Trunk", PrimitiveType.Cylinder, new Vector3(0f, 0.025f, 0f), new Vector3(0.016f, 0.025f, 0.016f), P.Bark);
+            var b = new VillageMeshBaker();
+            b.Cylinder(P.Bark, new Vector3(0f, 0f, 0f), 0.010f, 0.050f, 8);
             for (int i = 0; i < 4; i++)
             {
-                MeshObj(root, "Foliage" + i,
-                    VillageLook.SaveVillageMesh(SnowGlobeAssetFactory.CreateCone(0.07f - i * 0.012f, 0.07f, 8), "CowboyFoliage" + i),
-                    new Vector3(0f, 0.03f + i * 0.045f, 0f), Vector3.one, P.Evergreen);
+                b.Cone(P.Evergreen, new Vector3(0f, 0.028f + i * 0.046f, 0f), 0.072f - i * 0.012f, 0.070f, 9);
+                b.Cone(P.Snow, new Vector3(0f, 0.078f + i * 0.046f, 0f), 0.046f - i * 0.008f, 0.022f, 8);
             }
 
-            MeshObj(root, "Star", StarMesh, new Vector3(0f, 0.23f, 0f), Vector3.one, P.Bronze);
-            Prim(root, "Ornament", PrimitiveType.Sphere, new Vector3(0.03f, 0.08f, 0.02f), Vector3.one * 0.012f, P.TexasRed);
-            Prim(root, "Ornament2", PrimitiveType.Sphere, new Vector3(-0.025f, 0.11f, -0.015f), Vector3.one * 0.012f, P.OrnamentGold);
+            b.Star(P.Bronze, new Vector3(0f, 0.236f, 0f), 0.016f, 0.007f, 0.004f);
+            b.Sphere(P.TexasRed, new Vector3(0.030f, 0.080f, 0.018f), 0.007f);
+            b.Sphere(P.OrnamentGold, new Vector3(-0.026f, 0.112f, -0.014f), 0.006f);
+            b.Box(P.Leather, new Vector3(0.018f, 0.070f, -0.022f), new Vector3(0.010f, 0.012f, 0.006f));
+            b.Torus(P.Bronze, new Vector3(-0.016f, 0.096f, 0.020f), 0.008f, 0.002f, Vector3.up);
+            CowboyHat(b, new Vector3(0.022f, 0.128f, 0.016f), 0.85f);
+            b.Box(P.Leather, new Vector3(-0.020f, 0.078f, -0.018f), new Vector3(0.008f, 0.014f, 0.005f));
+            b.Box(P.Leather, new Vector3(-0.012f, 0.078f, -0.018f), new Vector3(0.008f, 0.014f, 0.005f));
+            b.Apply(root, "CowboyTree");
             return root;
         }
 
         static GameObject BuildTropicalTree()
         {
-            var root = new GameObject("TropicalChristmasTree");
-            Prim(root, "Trunk", PrimitiveType.Cylinder, new Vector3(0f, 0.04f, 0f), new Vector3(0.014f, 0.04f, 0.014f), P.PalmBark);
-            for (int i = 0; i < 6; i++)
-            {
-                float a = i / 6f * 360f;
-                var leaf = Panel(root, "Leaf" + i, new Vector3(0f, 0.09f, 0f), new Vector3(0.07f, 0.006f, 0.018f), P.PalmLeaf);
-                leaf.transform.localRotation = Quaternion.Euler(25f, a, 0f);
-            }
+            return SharonPavilionBuilder.BuildTropicalTree(SharonPavilionBuilder.CreateMaterials());
+        }
 
-            Prim(root, "Flower Ornament", PrimitiveType.Sphere, new Vector3(0.02f, 0.10f, 0.01f), Vector3.one * 0.012f, P.FlowerPink);
-            Prim(root, "Gold Ornament", PrimitiveType.Sphere, new Vector3(-0.018f, 0.085f, -0.012f), Vector3.one * 0.01f, P.OrnamentGold);
-            MeshObj(root, "Star", StarMesh, new Vector3(0f, 0.14f, 0f), Vector3.one * 0.8f, P.OrnamentGold);
+        static GameObject BuildShrub()
+        {
+            var root = new GameObject("VillageShrub");
+            var b = new VillageMeshBaker();
+            b.Sphere(P.Shrub, new Vector3(0f, 0.016f, 0f), 0.016f, 8, 6);
+            b.Sphere(P.Evergreen, new Vector3(0.010f, 0.014f, 0.006f), 0.012f, 7, 5);
+            b.Sphere(P.Shrub, new Vector3(-0.008f, 0.013f, -0.006f), 0.011f, 7, 5);
+            b.Sphere(P.Snow, new Vector3(0f, 0.026f, 0f), 0.010f, 7, 5);
+            b.Apply(root, "Shrub");
             return root;
         }
 
-        static void Foundation(GameObject root, float w, float d, float h, Material mat)
+        static GameObject BuildFence()
         {
-            Panel(root, "Foundation", new Vector3(0f, h * 0.5f, 0f), new Vector3(w, h, d), mat);
+            var root = new GameObject("VillageFence");
+            var b = new VillageMeshBaker();
+            b.Cylinder(P.DarkTimber, new Vector3(-0.040f, 0f, 0f), 0.004f, 0.036f, 6);
+            b.Cylinder(P.DarkTimber, new Vector3(0.040f, 0f, 0f), 0.004f, 0.036f, 6);
+            b.Box(P.Timber, new Vector3(0f, 0.026f, 0f), new Vector3(0.084f, 0.005f, 0.005f));
+            b.Box(P.Timber, new Vector3(0f, 0.014f, 0f), new Vector3(0.084f, 0.005f, 0.005f));
+            b.Box(P.Snow, new Vector3(0f, 0.030f, 0f), new Vector3(0.080f, 0.003f, 0.006f));
+            b.Apply(root, "Fence");
+            return root;
         }
 
-        static void Body(GameObject root, float w, float d, float h, float y, Material mat, Vector3? offset = null)
+        static GameObject BuildStreetLamp()
         {
-            Vector3 o = offset ?? Vector3.zero;
-            Panel(root, "Walls", o + new Vector3(0f, y + h * 0.5f, 0f), new Vector3(w, h, d), mat);
+            var root = new GameObject("VillageStreetLamp");
+            var b = new VillageMeshBaker();
+            b.Cylinder(P.DarkTimber, new Vector3(0f, 0f, 0f), 0.004f, 0.078f, 8);
+            b.Box(P.DarkTimber, new Vector3(0f, 0.080f, 0f), new Vector3(0.016f, 0.006f, 0.016f));
+            b.Sphere(P.Lantern, new Vector3(0f, 0.090f, 0f), 0.008f, 8, 6);
+            b.Box(P.Snow, new Vector3(0f, 0.084f, 0f), new Vector3(0.018f, 0.003f, 0.018f));
+            b.Apply(root, "StreetLamp");
+            return root;
         }
 
-        static void TimberFrame(GameObject root, float w, float d, float h, float y)
+        static void StoneWalls(VillageMeshBaker b, float w, float d, float y, float h)
         {
-            Panel(root, "Beam Top", new Vector3(0f, y + h, -d * 0.5f), new Vector3(w, 0.008f, 0.008f), P.DarkTimber);
-            Panel(root, "Post L", new Vector3(-w * 0.5f, y + h * 0.5f, -d * 0.5f), new Vector3(0.008f, h, 0.008f), P.DarkTimber);
-            Panel(root, "Post R", new Vector3(w * 0.5f, y + h * 0.5f, -d * 0.5f), new Vector3(0.008f, h, 0.008f), P.DarkTimber);
-            Panel(root, "Cross", new Vector3(0f, y + h * 0.5f, -d * 0.5f), new Vector3(0.006f, h, 0.006f), P.DarkTimber);
-        }
-
-        static void Gable(GameObject root, float w, float d, float wallTop, float rise, Material mat, bool snow, Vector3? offset = null)
-        {
-            Vector3 o = offset ?? Vector3.zero;
-            var mesh = VillageLook.SaveVillageMesh(VillageMeshKit.GableRoof("Gable_" + w + "_" + d + "_" + rise, w, d, rise, 0.012f),
-                "Gable_" + Mathf.RoundToInt(w * 1000) + "_" + Mathf.RoundToInt(d * 1000) + "_" + Mathf.RoundToInt(rise * 1000));
-            MeshObj(root, "Roof", mesh, o + new Vector3(0f, wallTop, 0f), Vector3.one, mat);
-            if (snow)
+            b.Box(P.Stone, new Vector3(0f, y + h * 0.5f, 0f), new Vector3(w, h, d));
+            int courses = 3;
+            for (int i = 1; i < courses; i++)
             {
-                var snowMesh = VillageLook.SaveVillageMesh(VillageMeshKit.GableRoof("GableSnow_" + w, w * 0.72f, d * 0.72f, rise * 0.55f, 0.004f),
-                    "GableSnow_" + Mathf.RoundToInt(w * 1000));
-                MeshObj(root, "Roof Snow", snowMesh, o + new Vector3(0f, wallTop + rise * 0.38f, 0f), Vector3.one, P.Snow);
+                float cy = y + h * (i / (float)courses);
+                b.Box(P.Mortar, new Vector3(0f, cy, -d * 0.5f - 0.001f), new Vector3(w * 0.98f, 0.0025f, 0.003f));
+                b.Box(P.Mortar, new Vector3(0f, cy, d * 0.5f + 0.001f), new Vector3(w * 0.98f, 0.0025f, 0.003f));
             }
         }
 
-        static void Hip(GameObject root, float w, float d, float wallTop, float rise, Material mat)
+        static void CornerQuoins(VillageMeshBaker b, float w, float d, float y, float h, Vector3? offset = null)
         {
-            var mesh = VillageLook.SaveVillageMesh(VillageMeshKit.HipRoof("Hip_" + w, w, d, rise, 0.016f),
-                "Hip_" + Mathf.RoundToInt(w * 1000));
-            MeshObj(root, "Hip Roof", mesh, new Vector3(0f, wallTop, 0f), Vector3.one, mat);
-        }
-
-        static void Shed(GameObject root, float w, float d, float wallTop, float rise, Material mat)
-        {
-            var draft = new VillageMeshKit.Draft();
-            draft.AddShedRoof(w, d, 0f, rise, 0.012f);
-            var mesh = VillageLook.SaveVillageMesh(draft.Bake("ShedRoof"), "MaguireShedRoof");
-            MeshObj(root, "Shed Roof", mesh, new Vector3(0f, wallTop, 0f), Vector3.one, mat);
-            var snow = new VillageMeshKit.Draft();
-            snow.AddShedRoof(w * 0.96f, d * 0.96f, 0f, rise * 0.9f, 0.008f);
-            MeshObj(root, "Roof Snow", VillageLook.SaveVillageMesh(snow.Bake("ShedSnow"), "MaguireShedSnow"),
-                new Vector3(0f, wallTop + 0.012f, 0.01f), Vector3.one * 0.7f, P.Snow);
-        }
-
-        static void FlatRoof(GameObject root, float w, float d, float y, Material mat)
-        {
-            Panel(root, "Flat Roof", new Vector3(0f, y + 0.006f, 0f), new Vector3(w, 0.01f, d), mat);
-            Panel(root, "Roof Snow", new Vector3(0f, y + 0.013f, 0f), new Vector3(w * 0.55f, 0.003f, d * 0.55f), P.Snow);
-        }
-
-        static void Chimney(GameObject root, Vector3 pos, float h, Material mat)
-        {
-            Panel(root, "Chimney", pos + new Vector3(0f, h * 0.5f, 0f), new Vector3(0.022f, h, 0.022f), mat);
-            Panel(root, "Chimney Cap", pos + new Vector3(0f, h + 0.004f, 0f), new Vector3(0.028f, 0.006f, 0.028f), P.Snow);
-        }
-
-        static void Door(GameObject root, Vector3 pos, float w, float h, Material mat)
-        {
-            Panel(root, "Door", pos + new Vector3(0f, h * 0.5f, 0f), new Vector3(w, h, 0.006f), mat);
-            Panel(root, "Door Frame", pos + new Vector3(0f, h * 0.5f, -0.002f), new Vector3(w + 0.006f, h + 0.006f, 0.003f), P.WhiteTrim);
-        }
-
-        static void Window(GameObject root, Vector3 pos, float w, float h, Material glass, Material frame, float yaw = 0f)
-        {
-            var holder = new GameObject("Window");
-            holder.transform.SetParent(root.transform, false);
-            holder.transform.localPosition = pos;
-            holder.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            Panel(holder, "Frame", new Vector3(0f, 0f, 0f), new Vector3(w + 0.006f, h + 0.006f, 0.004f), frame);
-            Panel(holder, "Pane", new Vector3(0f, 0f, -0.003f), new Vector3(w, h, 0.003f), glass);
-            Panel(holder, "Muntin V", new Vector3(0f, 0f, -0.004f), new Vector3(0.002f, h, 0.002f), frame);
-            Panel(holder, "Muntin H", new Vector3(0f, 0f, -0.004f), new Vector3(w, 0.002f, 0.002f), frame);
-        }
-
-        static void Porch(GameObject root, float w, float depth, float y, Material deck, Material post)
-        {
-            Panel(root, "Porch Deck", new Vector3(0f, y + 0.004f, -depth - 0.04f), new Vector3(w, 0.008f, depth), deck);
-            Post(root, new Vector3(-w * 0.4f, y, -depth - 0.055f), 0.045f, post);
-            Post(root, new Vector3(w * 0.4f, y, -depth - 0.055f), 0.045f, post);
-            Panel(root, "Porch Roof", new Vector3(0f, y + 0.05f, -depth - 0.04f), new Vector3(w + 0.01f, 0.006f, depth + 0.01f), deck);
-        }
-
-        static void Post(GameObject root, Vector3 basePos, float h, Material mat)
-        {
-            Prim(root, "Post", PrimitiveType.Cylinder, basePos + new Vector3(0f, h * 0.5f, 0f), new Vector3(0.01f, h * 0.5f, 0.01f), mat);
-        }
-
-        static void Wreath(GameObject root, Vector3 pos, float r, Material wreath, Material bow)
-        {
-            var t = Prim(root, "Wreath", PrimitiveType.Cylinder, pos, new Vector3(r * 2f, 0.003f, r * 2f), wreath);
-            t.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            Prim(root, "Bow", PrimitiveType.Sphere, pos + new Vector3(0f, -r * 0.7f, -0.002f), Vector3.one * 0.008f, bow);
-        }
-
-        static void Garland(GameObject root, Vector3 pos, float width)
-        {
-            Panel(root, "Garland", pos, new Vector3(width, 0.008f, 0.008f), P.Garland);
-        }
-
-        static void GarlandColor(GameObject root, Vector3 pos, float width, Material mat)
-        {
-            Panel(root, "Color Garland", pos, new Vector3(width, 0.008f, 0.008f), mat);
-        }
-
-        static void HornWreath(GameObject root, Vector3 pos)
-        {
-            Wreath(root, pos, 0.012f, P.Wreath, P.BurntOrange);
-            var horns = new VillageMeshKit.Draft();
-            horns.AddHorn(Vector3.zero, 0.018f, 1.1f, 6, true);
-            horns.AddHorn(Vector3.zero, 0.018f, 1.1f, 6, false);
-            MeshObj(root, "Horn Motif", VillageLook.SaveVillageMesh(horns.Bake("HornMotif"), "HornMotif"), pos + new Vector3(0f, 0.01f, -0.004f), Vector3.one, P.UtGold);
-        }
-
-        static void Woodpile(GameObject root, Vector3 pos)
-        {
-            for (int i = 0; i < 4; i++)
+            Vector3 o = offset ?? Vector3.zero;
+            float[] xs = { -w * 0.5f, w * 0.5f };
+            float[] zs = { -d * 0.5f, d * 0.5f };
+            foreach (float x in xs)
             {
-                var log = Prim(root, "Log" + i, PrimitiveType.Cylinder, pos + new Vector3(0f, 0.008f + (i % 2) * 0.01f, (i / 2) * 0.012f),
-                    new Vector3(0.01f, 0.018f, 0.01f), P.Bark);
-                log.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                foreach (float z in zs)
+                    b.Box(P.Stone, o + new Vector3(x, y + h * 0.5f, z), new Vector3(0.016f, h, 0.016f));
             }
         }
 
-        static void FlowerBed(GameObject root, Vector3 pos)
+        static void TimberFrame(VillageMeshBaker b, float w, float d, float h, float y)
         {
-            Prim(root, "Bloom A", PrimitiveType.Sphere, pos + new Vector3(0f, 0.01f, 0f), Vector3.one * 0.012f, P.FlowerPink);
-            Prim(root, "Bloom B", PrimitiveType.Sphere, pos + new Vector3(0.012f, 0.009f, 0.006f), Vector3.one * 0.01f, P.FlowerYellow);
+            float z = -d * 0.5f - 0.001f;
+            b.Box(P.DarkTimber, new Vector3(0f, y + h, z), new Vector3(w, 0.008f, 0.008f));
+            b.Box(P.DarkTimber, new Vector3(-w * 0.5f, y + h * 0.5f, z), new Vector3(0.008f, h, 0.008f));
+            b.Box(P.DarkTimber, new Vector3(w * 0.5f, y + h * 0.5f, z), new Vector3(0.008f, h, 0.008f));
+            b.Box(P.DarkTimber, new Vector3(0f, y + h * 0.5f, z), new Vector3(0.006f, h, 0.006f));
+            b.CylinderBetween(P.DarkTimber, new Vector3(-w * 0.46f, y + 0.006f, z), new Vector3(-0.010f, y + h - 0.006f, z), 0.0035f, 0.0035f, 6);
+            b.CylinderBetween(P.DarkTimber, new Vector3(w * 0.46f, y + 0.006f, z), new Vector3(0.010f, y + h - 0.006f, z), 0.0035f, 0.0035f, 6);
+            b.Box(P.DarkTimber, new Vector3(-w * 0.5f, y + h * 0.5f, d * 0.5f), new Vector3(0.008f, h, 0.008f));
+            b.Box(P.DarkTimber, new Vector3(w * 0.5f, y + h * 0.5f, d * 0.5f), new Vector3(0.008f, h, 0.008f));
         }
 
-        static void Wheel(GameObject root, Vector3 pos)
+        static void Siding(VillageMeshBaker b, Material mat, float w, float d, float y, float h, bool vertical, Vector3? offset = null)
         {
-            var w = Prim(root, "Wheel", PrimitiveType.Cylinder, pos, new Vector3(0.014f, 0.004f, 0.014f), P.Tire);
-            w.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            Vector3 o = offset ?? Vector3.zero;
+            if (vertical)
+            {
+                int n = Mathf.Max(4, Mathf.RoundToInt(w / 0.016f));
+                for (int i = 0; i <= n; i++)
+                {
+                    float x = -w * 0.5f + w * (i / (float)n);
+                    b.Box(mat, o + new Vector3(x, y + h * 0.5f, -d * 0.5f - 0.0015f), new Vector3(0.003f, h * 0.96f, 0.003f));
+                }
+            }
+            else
+            {
+                int n = Mathf.Max(3, Mathf.RoundToInt(h / 0.012f));
+                for (int i = 1; i < n; i++)
+                {
+                    float yy = y + h * (i / (float)n);
+                    b.Box(mat, o + new Vector3(0f, yy, -d * 0.5f - 0.0015f), new Vector3(w * 0.98f, 0.0025f, 0.003f));
+                }
+            }
         }
 
-        static GameObject Panel(GameObject root, string name, Vector3 pos, Vector3 size, Material mat)
+        static void Mullions(VillageMeshBaker b, Vector3 center, float w, float h, int cols, int rows, Material mat, float yaw = 0f)
         {
-            return Prim(root, name, PrimitiveType.Cube, pos, size, mat);
+            Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
+            for (int i = 1; i < cols; i++)
+            {
+                float x = -w * 0.5f + w * (i / (float)cols);
+                Vector3 p = center + rot * new Vector3(x, 0f, 0f);
+                Vector3 size = yaw == 0f ? new Vector3(0.003f, h, 0.003f) : new Vector3(0.003f, h, 0.003f);
+                b.Box(mat, p, size);
+            }
+
+            for (int i = 1; i < rows; i++)
+            {
+                float y = -h * 0.5f + h * (i / (float)rows);
+                Vector3 p = center + new Vector3(0f, y, 0f);
+                Vector3 size = yaw == 0f ? new Vector3(w, 0.003f, 0.003f) : new Vector3(0.003f, 0.003f, w);
+                b.Box(mat, p, size);
+            }
         }
 
-        static GameObject Prim(GameObject root, string name, PrimitiveType type, Vector3 pos, Vector3 scale, Material mat)
+        static void Chimney(VillageMeshBaker b, Vector3 pos, float h, Material mat)
         {
-            var go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            go.transform.SetParent(root.transform, false);
-            go.transform.localPosition = pos;
-            go.transform.localScale = scale;
-            go.GetComponent<MeshRenderer>().sharedMaterial = mat;
-            go.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.On;
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-            return go;
+            b.Box(mat, pos + new Vector3(0f, h * 0.5f, 0f), new Vector3(0.024f, h, 0.024f));
+            b.Box(P.Mortar, pos + new Vector3(0f, h * 0.35f, 0f), new Vector3(0.026f, 0.003f, 0.026f));
+            b.Box(P.Mortar, pos + new Vector3(0f, h * 0.70f, 0f), new Vector3(0.026f, 0.003f, 0.026f));
+            b.Box(P.Snow, pos + new Vector3(0f, h + 0.004f, 0f), new Vector3(0.030f, 0.006f, 0.030f));
+            b.Cylinder(P.DarkTimber, pos + new Vector3(0f, h + 0.006f, 0f), 0.006f, 0.010f, 8);
         }
 
-        static GameObject MeshObj(GameObject root, string name, Mesh mesh, Vector3 pos, Vector3 scale, Material mat)
+        static void Door(VillageMeshBaker b, Vector3 pos, float w, float h, Material mat)
         {
-            var go = new GameObject(name);
-            go.transform.SetParent(root.transform, false);
-            go.transform.localPosition = pos;
-            go.transform.localScale = scale;
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = mat;
-            return go;
+            b.Box(P.WhiteTrim, pos + new Vector3(0f, h * 0.5f, -0.001f), new Vector3(w + 0.008f, h + 0.008f, 0.004f));
+            b.Box(mat, pos + new Vector3(0f, h * 0.5f, -0.003f), new Vector3(w, h, 0.005f));
+            b.Sphere(P.OrnamentGold, pos + new Vector3(w * 0.28f, h * 0.48f, -0.007f), 0.0025f);
+        }
+
+        static void Window(VillageMeshBaker b, Vector3 pos, float w, float h, Material glass, Material frame, float yaw)
+        {
+            Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
+            Vector3 F(Vector3 local) => pos + rot * local;
+            Vector3 S(Vector3 size) => yaw == 0f || Mathf.Abs(yaw) == 180f
+                ? size
+                : new Vector3(size.z, size.y, size.x);
+            b.Box(frame, F(new Vector3(0f, 0f, 0f)), S(new Vector3(w + 0.007f, h + 0.007f, 0.004f)));
+            b.Box(glass, F(new Vector3(0f, 0f, -0.003f)), S(new Vector3(w, h, 0.003f)));
+            b.Box(frame, F(new Vector3(0f, 0f, -0.0045f)), S(new Vector3(0.002f, h, 0.002f)));
+            b.Box(frame, F(new Vector3(0f, 0f, -0.0045f)), S(new Vector3(w, 0.002f, 0.002f)));
+            b.Box(frame, F(new Vector3(0f, -h * 0.5f - 0.004f, -0.002f)), S(new Vector3(w + 0.012f, 0.004f, 0.008f)));
+        }
+
+        static void Shutters(VillageMeshBaker b, Vector3 pos, float w, float h, Material mat)
+        {
+            b.Box(mat, pos + new Vector3(-w * 0.5f - 0.008f, 0f, 0f), new Vector3(0.010f, h + 0.004f, 0.004f));
+            b.Box(mat, pos + new Vector3(w * 0.5f + 0.008f, 0f, 0f), new Vector3(0.010f, h + 0.004f, 0.004f));
+        }
+
+        static void Porch(VillageMeshBaker b, float w, float depth, float y, Material deck, Material post, bool rail)
+        {
+            b.Box(deck, new Vector3(0f, y + 0.004f, -depth - 0.042f), new Vector3(w, 0.008f, depth));
+            Post(b, new Vector3(-w * 0.42f, y, -depth - 0.058f), 0.048f, post);
+            Post(b, new Vector3(w * 0.42f, y, -depth - 0.058f), 0.048f, post);
+            Post(b, new Vector3(-w * 0.14f, y, -depth - 0.058f), 0.048f, post);
+            Post(b, new Vector3(w * 0.14f, y, -depth - 0.058f), 0.048f, post);
+            b.Box(deck, new Vector3(0f, y + 0.052f, -depth - 0.042f), new Vector3(w + 0.012f, 0.006f, depth + 0.012f));
+            b.Box(P.Snow, new Vector3(0f, y + 0.057f, -depth - 0.042f), new Vector3(w * 0.70f, 0.003f, depth * 0.70f));
+            if (rail)
+            {
+                b.Railing(P.DarkTimber, new Vector3(-w * 0.42f, y, -depth - 0.058f), new Vector3(-0.018f, y, -depth - 0.058f), 0.022f, 0.022f);
+                b.Railing(P.DarkTimber, new Vector3(0.018f, y, -depth - 0.058f), new Vector3(w * 0.42f, y, -depth - 0.058f), 0.022f, 0.022f);
+            }
+        }
+
+        static void Post(VillageMeshBaker b, Vector3 basePos, float h, Material mat)
+        {
+            b.Cylinder(mat, basePos, 0.005f, h, 8);
+        }
+
+        static void Wreath(VillageMeshBaker b, Vector3 pos, float r)
+        {
+            b.Torus(P.Wreath, pos, r, 0.0035f, Vector3.forward);
+            b.Sphere(P.OrnamentRed, pos + new Vector3(0f, -r * 0.75f, -0.002f), 0.004f);
+        }
+
+        static void Garland(VillageMeshBaker b, Vector3 pos, float width, Material mat)
+        {
+            b.Box(mat, pos, new Vector3(width, 0.007f, 0.007f));
+            int n = Mathf.Max(3, Mathf.RoundToInt(width / 0.028f));
+            for (int i = 0; i < n; i++)
+            {
+                float x = -width * 0.5f + width * ((i + 0.5f) / n);
+                b.Sphere(P.Lantern, pos + new Vector3(x, -0.006f, -0.002f), 0.003f, 6, 4);
+            }
+        }
+
+        static void HornWreath(VillageMeshBaker b, Vector3 pos)
+        {
+            Wreath(b, pos, 0.012f);
+            b.Horn(P.UtGold, pos + new Vector3(0f, 0.010f, -0.004f), 0.018f, 1.1f, true);
+            b.Horn(P.UtGold, pos + new Vector3(0f, 0.010f, -0.004f), 0.018f, 1.1f, false);
+        }
+
+        static void Woodpile(VillageMeshBaker b, Vector3 pos)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                Vector3 p = pos + new Vector3(0f, 0.006f + (i % 2) * 0.010f, (i / 2) * 0.012f);
+                b.CylinderBetween(P.Bark, p + new Vector3(-0.018f, 0f, 0f), p + new Vector3(0.018f, 0f, 0f), 0.005f, 0.005f, 7);
+            }
+        }
+
+        static void FlowerCluster(VillageMeshBaker b, Vector3 pos)
+        {
+            b.Sphere(P.Shrub, pos + new Vector3(0f, 0.008f, 0f), 0.010f);
+            b.Sphere(P.FlowerPink, pos + new Vector3(0f, 0.016f, 0f), 0.006f);
+            b.Sphere(P.FlowerYellow, pos + new Vector3(0.010f, 0.014f, 0.006f), 0.005f);
+            b.Sphere(P.FlowerWhite, pos + new Vector3(-0.008f, 0.013f, 0.005f), 0.005f);
+        }
+
+        static void Lantern(VillageMeshBaker b, Vector3 pos)
+        {
+            b.Box(P.DarkTimber, pos, new Vector3(0.008f, 0.012f, 0.008f));
+            b.Sphere(P.Lantern, pos + new Vector3(0f, 0.002f, -0.002f), 0.004f, 6, 4);
+        }
+
+        static void Wheel(VillageMeshBaker b, Vector3 pos)
+        {
+            b.CylinderBetween(P.Tire, pos + new Vector3(0f, 0f, -0.004f), pos + new Vector3(0f, 0f, 0.004f), 0.008f, 0.008f, 10);
+            b.CylinderBetween(P.Chrome, pos + new Vector3(0f, 0f, -0.002f), pos + new Vector3(0f, 0f, 0.002f), 0.004f, 0.004f, 8);
+        }
+
+        static void DressDavidDori(VillageMeshBaker b)
+        {
+            RockingChair(b, new Vector3(-0.038f, 0.026f, -0.092f), 12f, P.Timber, P.Leather);
+            RockingChair(b, new Vector3(0.040f, 0.026f, -0.090f), -10f, P.Timber, P.Leather);
+            Bench(b, new Vector3(-0.118f, 0.022f, -0.070f), 90f, P.Timber);
+            YardTree(b, new Vector3(-0.128f, 0.018f, 0.062f), 0.78f, P.OrnamentGold, P.OrnamentRed);
+            WindowBox(b, new Vector3(-0.054f, 0.034f, -0.078f), P.Garland);
+            WindowBox(b, new Vector3(0.054f, 0.034f, -0.078f), P.Garland);
+            Smoke(b, new Vector3(0.058f, 0.226f, 0.018f));
+            b.Box(P.Leather, new Vector3(0.018f, 0.034f, -0.086f), new Vector3(0.016f, 0.006f, 0.012f));
+            b.Cylinder(P.Cream, new Vector3(0.018f, 0.037f, -0.086f), 0.004f, 0.008f, 8);
+        }
+
+        static void DressRobert(VillageMeshBaker b)
+        {
+            b.Box(P.CoolWindow, new Vector3(0.004f, 0.086f, -0.062f), new Vector3(0.176f, 0.004f, 0.004f));
+            b.Box(P.CoolWindow, new Vector3(0.108f, 0.086f, 0.006f), new Vector3(0.004f, 0.004f, 0.100f));
+            YardTree(b, new Vector3(-0.128f, 0.014f, -0.070f), 0.72f, P.Chrome, P.CoolWindow);
+            Planter(b, new Vector3(-0.118f, 0.014f, 0.052f));
+            Planter(b, new Vector3(0.070f, 0.014f, 0.062f));
+            b.Box(P.Steel, new Vector3(-0.020f, 0.018f, -0.108f), new Vector3(0.070f, 0.006f, 0.028f));
+            b.Box(P.CoolWindow, new Vector3(-0.020f, 0.022f, -0.108f), new Vector3(0.062f, 0.002f, 0.022f));
+            b.Cylinder(P.Coin, new Vector3(0.078f, 0.020f, -0.094f), 0.012f, 0.004f, 14);
+        }
+
+        static void DressHarvey(VillageMeshBaker b, bool alan, float w, float d)
+        {
+            if (alan)
+            {
+                RockingChair(b, new Vector3(-0.046f, 0.018f, -d * 0.5f - 0.050f), 8f, P.Cedar, P.BurntOrange);
+                b.Sphere(P.BurntOrange, new Vector3(0.052f, 0.024f, -d * 0.5f - 0.058f), 0.008f, 8, 6);
+                b.Box(P.WhiteTrim, new Vector3(0.052f, 0.024f, -d * 0.5f - 0.058f), new Vector3(0.014f, 0.002f, 0.003f));
+                YardTree(b, new Vector3(-w * 0.62f, 0.014f, 0.040f), 0.70f, P.UtGold, P.BurntOrange);
+            }
+            else
+            {
+                Bench(b, new Vector3(0.000f, 0.018f, -d * 0.5f - 0.052f), 0f, P.Cedar);
+                b.Star(P.UtGold, new Vector3(0.070f, 0.078f, -d * 0.5f - 0.014f), 0.012f, 0.005f, 0.003f);
+                YardTree(b, new Vector3(w * 0.58f, 0.014f, 0.048f), 0.66f, P.UtGold, P.WhiteTrim);
+                b.Box(P.BurntOrange, new Vector3(-0.070f, 0.022f, -d * 0.5f - 0.056f), new Vector3(0.018f, 0.010f, 0.012f));
+            }
+        }
+
+        static void DressMaguire(VillageMeshBaker b)
+        {
+            CowboyHat(b, new Vector3(-0.078f, 0.050f, -0.078f), 1f);
+            CowboyBoots(b, new Vector3(-0.018f, 0.018f, -0.086f));
+            RockingChair(b, new Vector3(0.062f, 0.022f, -0.096f), -14f, P.Timber, P.Leather);
+            b.Box(P.TexasRed, new Vector3(0.118f, 0.028f, -0.078f), new Vector3(0.028f, 0.018f, 0.018f));
+            b.Box(P.WhiteTrim, new Vector3(0.118f, 0.038f, -0.078f), new Vector3(0.030f, 0.004f, 0.020f));
+            b.Torus(P.Bronze, new Vector3(-0.142f, 0.048f, -0.018f), 0.014f, 0.003f, Vector3.right);
+            b.Star(P.Bronze, new Vector3(0.000f, 0.080f, -0.070f), 0.022f, 0.009f, 0.005f);
+            b.Torus(P.Leather, new Vector3(0.132f, 0.024f, -0.048f), 0.012f, 0.0025f, Vector3.up);
+            YardTree(b, new Vector3(-0.168f, 0.016f, -0.020f), 0.62f, P.Bronze, P.TexasRed);
+        }
+
+        static void RockingChair(VillageMeshBaker b, Vector3 pos, float yaw, Material wood, Material cushion)
+        {
+            Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
+            Vector3 F(Vector3 local) => pos + rot * local;
+            b.Box(wood, F(new Vector3(0f, 0.010f, 0f)), new Vector3(0.024f, 0.005f, 0.022f));
+            b.Box(cushion, F(new Vector3(0f, 0.014f, 0.001f)), new Vector3(0.020f, 0.004f, 0.018f));
+            b.Box(wood, F(new Vector3(0f, 0.024f, 0.010f)), new Vector3(0.022f, 0.022f, 0.004f));
+            b.Torus(wood, F(new Vector3(-0.010f, 0.004f, 0f)), 0.010f, 0.0018f, Vector3.right);
+            b.Torus(wood, F(new Vector3(0.010f, 0.004f, 0f)), 0.010f, 0.0018f, Vector3.right);
+        }
+
+        static void Bench(VillageMeshBaker b, Vector3 pos, float yaw, Material wood)
+        {
+            Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
+            Vector3 F(Vector3 local) => pos + rot * local;
+            b.Box(wood, F(new Vector3(0f, 0.012f, 0f)), new Vector3(0.046f, 0.006f, 0.016f));
+            b.Box(wood, F(new Vector3(0f, 0.024f, 0.007f)), new Vector3(0.046f, 0.016f, 0.004f));
+            b.Box(wood, F(new Vector3(-0.018f, 0.006f, 0f)), new Vector3(0.004f, 0.012f, 0.014f));
+            b.Box(wood, F(new Vector3(0.018f, 0.006f, 0f)), new Vector3(0.004f, 0.012f, 0.014f));
+            b.Box(P.Snow, F(new Vector3(0f, 0.016f, 0f)), new Vector3(0.040f, 0.003f, 0.012f));
+        }
+
+        static void YardTree(VillageMeshBaker b, Vector3 pos, float scale, Material ornamentA, Material ornamentB)
+        {
+            b.Cylinder(P.Bark, pos, 0.006f * scale, 0.028f * scale, 7);
+            b.Cone(P.Evergreen, pos + new Vector3(0f, 0.018f * scale, 0f), 0.034f * scale, 0.046f * scale, 8);
+            b.Cone(P.Snow, pos + new Vector3(0f, 0.048f * scale, 0f), 0.022f * scale, 0.016f * scale, 7);
+            b.Cone(P.Evergreen, pos + new Vector3(0f, 0.046f * scale, 0f), 0.024f * scale, 0.038f * scale, 8);
+            b.Star(ornamentA, pos + new Vector3(0f, 0.086f * scale, 0f), 0.008f * scale, 0.0035f * scale, 0.0025f);
+            b.Sphere(ornamentA, pos + new Vector3(0.012f * scale, 0.040f * scale, 0.010f * scale), 0.004f * scale);
+            b.Sphere(ornamentB, pos + new Vector3(-0.010f * scale, 0.052f * scale, -0.008f * scale), 0.0035f * scale);
+        }
+
+        static void WindowBox(VillageMeshBaker b, Vector3 pos, Material plant)
+        {
+            b.Box(P.DarkTimber, pos, new Vector3(0.030f, 0.008f, 0.010f));
+            b.Sphere(plant, pos + new Vector3(-0.008f, 0.008f, 0f), 0.006f);
+            b.Sphere(P.OrnamentRed, pos + new Vector3(0.006f, 0.008f, 0.001f), 0.004f);
+            b.Box(P.Snow, pos + new Vector3(0f, 0.006f, 0f), new Vector3(0.026f, 0.003f, 0.008f));
+        }
+
+        static void Planter(VillageMeshBaker b, Vector3 pos)
+        {
+            b.Box(P.Steel, pos + new Vector3(0f, 0.008f, 0f), new Vector3(0.024f, 0.016f, 0.024f));
+            b.Sphere(P.Shrub, pos + new Vector3(0f, 0.020f, 0f), 0.010f);
+            b.Box(P.CoolWindow, pos + new Vector3(0f, 0.016f, 0f), new Vector3(0.026f, 0.002f, 0.026f));
+        }
+
+        static void Smoke(VillageMeshBaker b, Vector3 pos)
+        {
+            b.Sphere(P.Snow, pos + new Vector3(0.000f, 0.010f, 0.000f), 0.008f, 7, 5);
+            b.Sphere(P.Snow, pos + new Vector3(0.006f, 0.022f, 0.004f), 0.010f, 7, 5);
+            b.Sphere(P.Snow, pos + new Vector3(-0.004f, 0.036f, 0.002f), 0.012f, 7, 5);
+        }
+
+        static void CowboyHat(VillageMeshBaker b, Vector3 pos, float scale)
+        {
+            b.Cylinder(P.Leather, pos, 0.016f * scale, 0.003f * scale, 12);
+            b.Cylinder(P.Leather, pos + new Vector3(0f, 0.003f * scale, 0f), 0.009f * scale, 0.010f * scale, 10);
+            b.Cylinder(P.DarkTimber, pos + new Vector3(0f, 0.006f * scale, 0f), 0.0095f * scale, 0.002f * scale, 10);
+        }
+
+        static void CowboyBoots(VillageMeshBaker b, Vector3 pos)
+        {
+            b.Box(P.Leather, pos + new Vector3(-0.006f, 0.010f, 0f), new Vector3(0.008f, 0.018f, 0.010f));
+            b.Box(P.Leather, pos + new Vector3(-0.006f, 0.004f, -0.006f), new Vector3(0.008f, 0.006f, 0.016f));
+            b.Box(P.Leather, pos + new Vector3(0.006f, 0.010f, 0.002f), new Vector3(0.008f, 0.018f, 0.010f));
+            b.Box(P.Leather, pos + new Vector3(0.006f, 0.004f, -0.004f), new Vector3(0.008f, 0.006f, 0.016f));
         }
 
         static void SavePrefab(GameObject root, string path)

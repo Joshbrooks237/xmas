@@ -49,6 +49,22 @@ namespace SnowGlobe.Editor
             WriteReport(VerifyPhase2AndVillage());
         }
 
+        public static void RebuildVillage()
+        {
+            var palette = VillageLook.CreatePalette();
+            VillageArchitecture.BuildAllPrefabs(palette);
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            PlaceVillage(palette);
+            var village = GameObject.Find("Village");
+            if (village != null)
+            {
+                village.transform.localScale = Vector3.one * 1.18f;
+                village.transform.localPosition = new Vector3(0f, 0.2304f, 0f);
+            }
+
+            EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), ScenePath);
+        }
+
         static void PlaceVillage(VillageLook.Palette palette)
         {
             var interior = GameObject.Find("Interior");
@@ -63,6 +79,8 @@ namespace SnowGlobe.Editor
 
             var village = new GameObject("Village");
             village.transform.SetParent(interior.transform, false);
+            village.transform.localScale = Vector3.one * 1.18f;
+            village.transform.localPosition = new Vector3(0f, 0.2304f, 0f);
 
             // FIRST: layout footprints so territories read as one village.
             var layout = new GameObject("Layout Footprints");
@@ -83,7 +101,12 @@ namespace SnowGlobe.Editor
             PlaceBrooks(village.transform, palette);
             PlaceHarvey(village.transform, palette);
             PlaceMaguire(village.transform, palette);
+            PlaceLandscaping(village.transform, palette);
             PlaceEdgeTrees(village.transform);
+            SeatTreesOnSnow();
+            SeparateTreesFromRoofs();
+            SeatTreesOnSnow();
+            PlaceHawaiianTreesNearSharon();
         }
 
         static void RelocatePhase2Landscape(Transform interior)
@@ -93,21 +116,21 @@ namespace SnowGlobe.Editor
             {
                 Vector3[] spots =
                 {
-                    new Vector3(-1.02f, 0f, -0.48f),
-                    new Vector3(-1.05f, 0f, 0.10f),
-                    new Vector3(0.38f, 0f, -0.92f),
-                    new Vector3(1.02f, 0f, -0.58f),
-                    new Vector3(-0.12f, 0f, -0.96f),
-                    new Vector3(1.04f, 0f, 0.38f),
-                    new Vector3(-0.96f, 0f, 0.70f),
-                    new Vector3(0.62f, 0f, 0.96f)
+                    new Vector3(-1.16f, 0f, -0.18f),
+                    new Vector3(-1.08f, 0f, 0.42f),
+                    new Vector3(-0.42f, 0f, -1.10f),
+                    new Vector3(1.08f, 0f, -0.42f),
+                    new Vector3(0.38f, 0f, -1.12f),
+                    new Vector3(1.12f, 0f, 0.28f),
+                    new Vector3(-0.78f, 0f, 0.86f),
+                    new Vector3(0.72f, 0f, -0.92f)
                 };
                 for (int i = 0; i < trees.childCount && i < spots.Length; i++)
                 {
                     var t = trees.GetChild(i);
                     float y = VillageMeshKit.SnowHeight(spots[i].x, spots[i].z);
                     t.localPosition = new Vector3(spots[i].x, y, spots[i].z);
-                    t.localScale = Vector3.one * 0.72f;
+                    t.localScale = Vector3.one * 0.46f;
                 }
             }
 
@@ -220,12 +243,16 @@ namespace SnowGlobe.Editor
             Object.DestroyImmediate(pad.GetComponent<Collider>());
 
             Spawn(square.transform, "Assets/Prefabs/Village/CommunalChristmasTree.prefab", "Communal Christmas Tree",
-                new Vector3(0f, 0.01f, 0.02f), 0f, 1.35f);
+                new Vector3(0f, 0.01f, 0.02f), 0f, 1.12f);
 
-            Lamp(square, palette, new Vector3(-0.12f, 0.01f, -0.10f));
-            Lamp(square, palette, new Vector3(0.12f, 0.01f, -0.10f));
-            Lamp(square, palette, new Vector3(-0.12f, 0.01f, 0.12f));
-            Lamp(square, palette, new Vector3(0.12f, 0.01f, 0.12f));
+            Spawn(square.transform, "Assets/Prefabs/Village/VillageStreetLamp.prefab", "Square Lamp SW",
+                new Vector3(-0.12f, 0.01f, -0.10f), 0f, 1f);
+            Spawn(square.transform, "Assets/Prefabs/Village/VillageStreetLamp.prefab", "Square Lamp SE",
+                new Vector3(0.12f, 0.01f, -0.10f), 0f, 1f);
+            Spawn(square.transform, "Assets/Prefabs/Village/VillageStreetLamp.prefab", "Square Lamp NW",
+                new Vector3(-0.12f, 0.01f, 0.12f), 0f, 1f);
+            Spawn(square.transform, "Assets/Prefabs/Village/VillageStreetLamp.prefab", "Square Lamp NE",
+                new Vector3(0.12f, 0.01f, 0.12f), 0f, 1f);
         }
 
         static void PlaceBrooks(Transform village, VillageLook.Palette palette)
@@ -242,13 +269,13 @@ namespace SnowGlobe.Editor
             PlaceOnSnow(estate.transform, "Assets/Prefabs/Village/ElectricSedan.prefab", "Robert Electric Sedan",
                 -0.58f, -0.36f, 100f, 1.7f);
             PlaceOnSnow(estate.transform, "Assets/Prefabs/Village/BrooksSharon.prefab", "Sharon Hawaiian Residence",
-                -0.46f, 0.52f, 168f, 1.85f);
+                -0.46f, 0.52f, 318.5f, 1.85f);
             PlaceOnSnow(estate.transform, "Assets/Prefabs/Village/PalmTree.prefab", "Sharon Palm A",
-                -0.60f, 0.60f, 20f, 1.7f);
+                -0.92f, 0.54f, 28f, 0.74f);
             PlaceOnSnow(estate.transform, "Assets/Prefabs/Village/PalmTree.prefab", "Sharon Palm B",
-                -0.34f, 0.62f, -15f, 1.55f);
+                -0.64f, 0.80f, -22f, 0.70f);
             PlaceOnSnow(estate.transform, "Assets/Prefabs/Village/TropicalChristmasTree.prefab", "Sharon Tropical Tree",
-                -0.36f, 0.44f, 0f, 1.6f);
+                -0.94f, 0.30f, 12f, 0.72f);
 
             float cy = VillageMeshKit.FootprintY(-0.56f, 0.06f, 0.14f);
             var court = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -258,6 +285,15 @@ namespace SnowGlobe.Editor
             court.transform.localScale = new Vector3(0.22f, 0.005f, 0.22f);
             court.GetComponent<MeshRenderer>().sharedMaterial = palette.Courtyard;
             Object.DestroyImmediate(court.GetComponent<Collider>());
+
+            PlaceOnSnow(estate.transform, "Assets/Prefabs/Village/VillageShrub.prefab", "Brooks Shrub A",
+                -0.62f, 0.18f, 20f, 1.15f);
+            PlaceOnSnow(estate.transform, "Assets/Prefabs/Village/VillageShrub.prefab", "Brooks Shrub B",
+                -0.50f, -0.08f, -10f, 1.05f);
+            PlaceOnSnow(estate.transform, "Assets/Prefabs/Village/VillageFence.prefab", "Brooks Fence A",
+                -0.50f, 0.20f, 70f, 1.2f);
+            PlaceOnSnow(estate.transform, "Assets/Prefabs/Village/VillageStreetLamp.prefab", "Brooks Path Lamp",
+                -0.50f, 0.04f, 0f, 1.05f);
         }
 
         static void PlaceHarvey(Transform village, VillageLook.Palette palette)
@@ -316,6 +352,15 @@ namespace SnowGlobe.Editor
             ball.transform.localScale = new Vector3(0.018f, 0.012f, 0.012f);
             ball.GetComponent<MeshRenderer>().sharedMaterial = palette.Leather;
             Object.DestroyImmediate(ball.GetComponent<Collider>());
+
+            PlaceOnSnow(territory.transform, "Assets/Prefabs/Village/VillageShrub.prefab", "Harvey Shrub A",
+                -0.16f, 0.62f, 12f, 1.1f);
+            PlaceOnSnow(territory.transform, "Assets/Prefabs/Village/VillageShrub.prefab", "Harvey Shrub B",
+                0.16f, 0.62f, -8f, 1.05f);
+            PlaceOnSnow(territory.transform, "Assets/Prefabs/Village/VillageFence.prefab", "Harvey Fence",
+                0.00f, 0.60f, 0f, 1.15f);
+            PlaceOnSnow(territory.transform, "Assets/Prefabs/Village/VillageStreetLamp.prefab", "Harvey Path Lamp",
+                -0.08f, 0.50f, 0f, 1.05f);
         }
 
         static void PlaceMaguire(Transform village, VillageLook.Palette palette)
@@ -330,7 +375,7 @@ namespace SnowGlobe.Editor
             PlaceOnSnow(territory.transform, "Assets/Prefabs/Village/PickupTruck.prefab", "Maguire Pickup",
                 0.54f, -0.44f, -70f, 1.7f);
             PlaceOnSnow(territory.transform, "Assets/Prefabs/Village/CowboyChristmasTree.prefab", "Cowboy Christmas Tree",
-                0.50f, -0.20f, 0f, 1.6f);
+                0.28f, 0.04f, 0f, 0.92f);
             PlaceOnSnow(territory.transform, "Assets/Prefabs/Village/RanchNativity.prefab", "Ranch Nativity",
                 0.48f, -0.42f, -40f, 1.6f);
             PlaceOnSnow(territory.transform, "Assets/Prefabs/Village/TravelStop.prefab", "Roadside Travel Stop",
@@ -350,6 +395,59 @@ namespace SnowGlobe.Editor
             flag.transform.localScale = new Vector3(0.05f, 0.032f, 1f);
             flag.AddComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Meshes/Village/VillageQuad.asset");
             flag.AddComponent<MeshRenderer>().sharedMaterial = palette.FlagTexas;
+
+            PlaceOnSnow(territory.transform, "Assets/Prefabs/Village/VillageFence.prefab", "Ranch Fence A",
+                0.58f, -0.36f, -70f, 1.25f);
+            PlaceOnSnow(territory.transform, "Assets/Prefabs/Village/VillageFence.prefab", "Ranch Fence B",
+                0.70f, -0.42f, -20f, 1.2f);
+            PlaceOnSnow(territory.transform, "Assets/Prefabs/Village/VillageShrub.prefab", "Ranch Shrub",
+                0.58f, -0.22f, 15f, 1.1f);
+            PlaceOnSnow(territory.transform, "Assets/Prefabs/Village/VillageStreetLamp.prefab", "Maguire Path Lamp",
+                0.42f, -0.16f, 0f, 1.05f);
+        }
+
+        static void PlaceLandscaping(Transform village, VillageLook.Palette palette)
+        {
+            var land = new GameObject("Village Landscaping");
+            land.transform.SetParent(village, false);
+
+            Vector3[] shrubs =
+            {
+                new Vector3(-0.18f, 0f, -0.28f),
+                new Vector3(0.20f, 0f, -0.26f),
+                new Vector3(-0.34f, 0f, 0.22f),
+                new Vector3(0.34f, 0f, 0.18f),
+                new Vector3(-0.08f, 0f, 0.36f),
+                new Vector3(0.10f, 0f, -0.40f)
+            };
+            for (int i = 0; i < shrubs.Length; i++)
+            {
+                PlaceOnSnow(land.transform, "Assets/Prefabs/Village/VillageShrub.prefab", "Village Shrub " + (i + 1),
+                    shrubs[i].x, shrubs[i].z, i * 25f, 0.95f + (i % 3) * 0.08f);
+            }
+
+            PlaceOnSnow(land.transform, "Assets/Prefabs/Village/VillageStreetLamp.prefab", "Road Lamp Brooks",
+                -0.30f, 0.00f, 0f, 1.05f);
+            PlaceOnSnow(land.transform, "Assets/Prefabs/Village/VillageStreetLamp.prefab", "Road Lamp Harvey",
+                0.00f, 0.28f, 0f, 1.05f);
+            PlaceOnSnow(land.transform, "Assets/Prefabs/Village/VillageStreetLamp.prefab", "Road Lamp Maguire",
+                0.30f, -0.10f, 0f, 1.05f);
+
+            SnowClump(land, palette, new Vector3(-0.22f, 0f, 0.08f), 0.05f);
+            SnowClump(land, palette, new Vector3(0.18f, 0f, 0.06f), 0.045f);
+            SnowClump(land, palette, new Vector3(0.06f, 0f, -0.30f), 0.04f);
+        }
+
+        static void SnowClump(GameObject parent, VillageLook.Palette palette, Vector3 xz, float size)
+        {
+            float y = VillageMeshKit.SnowHeight(xz.x, xz.z);
+            var clump = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            clump.name = "Snow Clump";
+            clump.transform.SetParent(parent.transform, false);
+            clump.transform.localPosition = new Vector3(xz.x, y + size * 0.25f, xz.z);
+            clump.transform.localScale = new Vector3(size, size * 0.45f, size * 0.85f);
+            clump.GetComponent<MeshRenderer>().sharedMaterial = palette.Snow;
+            Object.DestroyImmediate(clump.GetComponent<Collider>());
         }
 
         static void PlaceEdgeTrees(Transform village)
@@ -361,10 +459,10 @@ namespace SnowGlobe.Editor
                 return;
             Vector3[] spots =
             {
-                new Vector3(-0.20f, 0f, 0.92f),
-                new Vector3(0.18f, 0f, 0.94f),
-                new Vector3(0.90f, 0f, 0.28f),
-                new Vector3(-0.90f, 0f, 0.40f)
+                new Vector3(-0.18f, 0f, 0.98f),
+                new Vector3(0.52f, 0f, 0.86f),
+                new Vector3(0.96f, 0f, 0.22f),
+                new Vector3(-0.96f, 0f, 0.08f)
             };
             for (int i = 0; i < spots.Length; i++)
             {
@@ -373,8 +471,308 @@ namespace SnowGlobe.Editor
                 tree.transform.SetParent(grove.transform, false);
                 float y = VillageMeshKit.SnowHeight(spots[i].x, spots[i].z);
                 tree.transform.localPosition = new Vector3(spots[i].x, y, spots[i].z);
-                tree.transform.localScale = Vector3.one * (0.62f + i * 0.05f);
+                tree.transform.localScale = Vector3.one * (0.42f + i * 0.03f);
             }
+        }
+
+        static readonly string[] HomeNames =
+        {
+            "David and Dori Retreat",
+            "Robert Residence",
+            "Sharon Hawaiian Residence",
+            "Alan Harvey Residence",
+            "John Harvey Residence",
+            "Karen and Mike Ranch"
+        };
+
+        static void SeparateTreesFromRoofs()
+        {
+            var homes = CollectHomeBounds(0.10f);
+            foreach (Transform tree in CollectTreeRoots())
+            {
+                if (!TryBounds(tree.gameObject, out Bounds treeBounds))
+                    continue;
+
+                for (int i = 0; i < 16; i++)
+                {
+                    bool hit = false;
+                    foreach (Bounds home in homes)
+                    {
+                        if (!treeBounds.Intersects(home))
+                            continue;
+                        hit = true;
+                        Vector3 push = tree.position - home.center;
+                        push.y = 0f;
+                        if (push.sqrMagnitude < 0.0001f)
+                            push = tree.position;
+                        push.y = 0f;
+                        if (push.sqrMagnitude < 0.0001f)
+                            push = Vector3.right;
+                        push.Normalize();
+                        tree.position += push * 0.035f;
+                        SeatTreeOnSnow(tree);
+                        break;
+                    }
+
+                    if (!hit)
+                        break;
+                    TryBounds(tree.gameObject, out treeBounds);
+                }
+
+                if (TryBounds(tree.gameObject, out treeBounds) && IntersectsAny(treeBounds, homes))
+                    SlideTreeClearOfRoofs(tree, homes);
+
+                if (TryBounds(tree.gameObject, out treeBounds) && IntersectsAny(treeBounds, homes))
+                {
+                    tree.localScale *= 0.90f;
+                    SeatTreeOnSnow(tree);
+                    SlideTreeClearOfRoofs(tree, homes);
+                }
+            }
+        }
+
+        static void SlideTreeClearOfRoofs(Transform tree, System.Collections.Generic.List<Bounds> homes)
+        {
+            var interior = GameObject.Find("Interior");
+            if (interior == null)
+                return;
+
+            Vector3 start = interior.transform.InverseTransformPoint(tree.position);
+            float radius = Mathf.Clamp(Mathf.Sqrt(start.x * start.x + start.z * start.z), 0.96f, 1.20f);
+            float angle = Mathf.Atan2(start.z, start.x);
+            Vector3 best = tree.position;
+            float bestScore = float.NegativeInfinity;
+
+            for (int step = 0; step <= 16; step++)
+            {
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    if (step == 0 && sign > 0)
+                        continue;
+                    float a = angle + sign * step * 7f * Mathf.Deg2Rad;
+                    Vector3 local = new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
+                    local.y = VillageMeshKit.SnowHeight(local.x, local.z);
+                    tree.position = interior.transform.TransformPoint(local);
+                    if (KeepHawaiianTreeNearSharon(tree) && local.x > -0.20f)
+                        continue;
+                    if (!TryBounds(tree.gameObject, out Bounds treeBounds))
+                        continue;
+                    if (IntersectsAny(treeBounds, homes))
+                        continue;
+
+                    float score = -step;
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        best = tree.position;
+                    }
+                }
+
+                if (bestScore > float.NegativeInfinity)
+                    break;
+            }
+
+            tree.position = bestScore > float.NegativeInfinity ? best : interior.transform.TransformPoint(
+                new Vector3(start.x, VillageMeshKit.SnowHeight(start.x, start.z), start.z));
+            SeatTreeOnSnow(tree);
+        }
+
+        static bool KeepHawaiianTreeNearSharon(Transform tree)
+        {
+            string n = tree.name;
+            return n == "Sharon Palm A" || n == "Sharon Palm B" || n == "Sharon Tropical Tree";
+        }
+
+        static void PlaceHawaiianTreesNearSharon()
+        {
+            var interior = GameObject.Find("Interior");
+            if (interior == null)
+                return;
+
+            Vector3[] spots =
+            {
+                new Vector3(-0.68f, 0f, -0.98f),
+                new Vector3(-0.02f, 0f, -1.16f),
+                new Vector3(-0.56f, 0f, 1.02f)
+            };
+            float[] scales = { 0.52f, 0.60f, 0.58f };
+
+            string[] names = { "Sharon Palm A", "Sharon Tropical Tree", "Sharon Palm B" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                var tree = GameObject.Find(names[i]);
+                if (tree == null)
+                    continue;
+
+                tree.transform.localScale = Vector3.one * scales[i];
+                Vector3 local = spots[i];
+                local.y = VillageMeshKit.SnowHeight(local.x, local.z);
+                tree.transform.position = interior.transform.TransformPoint(local);
+            }
+        }
+
+        static void SeatTreesOnSnow()
+        {
+            foreach (Transform tree in CollectTreeRoots())
+                SeatTreeOnSnow(tree);
+        }
+
+        static void SeatTreeOnSnow(Transform tree)
+        {
+            var interior = GameObject.Find("Interior");
+            if (interior == null || tree == null)
+                return;
+
+            Vector3 local = interior.transform.InverseTransformPoint(tree.position);
+            float radius = Mathf.Sqrt(local.x * local.x + local.z * local.z);
+            const float maxRadius = 1.20f;
+            if (radius > maxRadius && radius > 0.0001f)
+            {
+                local.x *= maxRadius / radius;
+                local.z *= maxRadius / radius;
+            }
+
+            local.y = VillageMeshKit.SnowHeight(local.x, local.z);
+            tree.position = interior.transform.TransformPoint(local);
+        }
+
+        public static void DumpTreeRoofClearance()
+        {
+            var sb = new StringBuilder();
+            var homes = new System.Collections.Generic.List<(string name, Bounds bounds)>();
+            foreach (string homeName in HomeNames)
+            {
+                var home = GameObject.Find(homeName);
+                if (home == null || !TryBounds(home, out Bounds bounds))
+                    continue;
+                homes.Add((homeName, bounds));
+            }
+
+            int hits = 0;
+            foreach (Transform tree in CollectTreeRoots())
+            {
+                if (!TryBounds(tree.gameObject, out Bounds treeBounds))
+                    continue;
+                var interior = GameObject.Find("Interior");
+                Vector3 snowLocal = interior != null
+                    ? interior.transform.InverseTransformPoint(tree.position)
+                    : tree.position;
+                float snowR = Mathf.Sqrt(snowLocal.x * snowLocal.x + snowLocal.z * snowLocal.z);
+                float snowY = VillageMeshKit.SnowHeight(snowLocal.x, snowLocal.z);
+                sb.Append(tree.name)
+                    .Append(" pos=")
+                    .Append(tree.position.ToString("F3"))
+                    .Append(" scale=")
+                    .Append(tree.lossyScale.x.ToString("F2"))
+                    .Append(" snowR=")
+                    .Append(snowR.ToString("F3"))
+                    .Append(snowR > 1.22f ? " OFFSNOW" : " ONSNOW")
+                    .Append(" yDelta=")
+                    .Append((snowLocal.y - snowY).ToString("F3"))
+                    .AppendLine();
+                foreach (var home in homes)
+                {
+                    bool hit = treeBounds.Intersects(home.bounds);
+                    if (hit)
+                        hits++;
+                    float gap = HorizontalGap(treeBounds, home.bounds);
+                    sb.Append("  vs ")
+                        .Append(home.name)
+                        .Append(hit ? " HIT" : " clear")
+                        .Append(" gap=")
+                        .Append(gap.ToString("F3"))
+                        .AppendLine();
+                }
+            }
+
+            sb.Append("hits=").Append(hits).AppendLine();
+            Directory.CreateDirectory("Logs");
+            File.WriteAllText("Logs/tree-roof-clearance.txt", sb.ToString());
+            Debug.Log(sb.ToString());
+        }
+
+        static System.Collections.Generic.List<Bounds> CollectHomeBounds(float pad)
+        {
+            var homes = new System.Collections.Generic.List<Bounds>();
+            foreach (string homeName in HomeNames)
+            {
+                var home = GameObject.Find(homeName);
+                if (home == null)
+                    continue;
+                if (TryBounds(home, out Bounds bounds))
+                {
+                    bounds.Expand(new Vector3(pad, 0.03f, pad));
+                    homes.Add(bounds);
+                }
+            }
+
+            return homes;
+        }
+
+        static System.Collections.Generic.List<Transform> CollectTreeRoots()
+        {
+            var trees = new System.Collections.Generic.List<Transform>();
+            foreach (var transform in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (!IsTreeRoot(transform))
+                    continue;
+                trees.Add(transform);
+            }
+
+            return trees;
+        }
+
+        static bool IsTreeRoot(Transform transform)
+        {
+            if (transform == null || transform.parent == null)
+                return false;
+            if (!PrefabUtility.IsAnyPrefabInstanceRoot(transform.gameObject))
+                return false;
+
+            string n = transform.name;
+            return n.StartsWith("Evergreen ", System.StringComparison.Ordinal)
+                || n.StartsWith("Edge Evergreen ", System.StringComparison.Ordinal)
+                || n == "Sharon Palm A"
+                || n == "Sharon Palm B"
+                || n == "Sharon Tropical Tree"
+                || n == "Cowboy Christmas Tree"
+                || n == "Communal Christmas Tree";
+        }
+
+        static bool IntersectsAny(Bounds treeBounds, System.Collections.Generic.List<Bounds> homes)
+        {
+            foreach (Bounds home in homes)
+            {
+                if (treeBounds.Intersects(home))
+                    return true;
+            }
+
+            return false;
+        }
+
+        static float HorizontalGap(Bounds a, Bounds b)
+        {
+            float dx = Mathf.Max(0f, Mathf.Max(a.min.x - b.max.x, b.min.x - a.max.x));
+            float dz = Mathf.Max(0f, Mathf.Max(a.min.z - b.max.z, b.min.z - a.max.z));
+            if (dx <= 0f && dz <= 0f)
+                return -Mathf.Min(Mathf.Min(a.max.x, b.max.x) - Mathf.Max(a.min.x, b.min.x),
+                    Mathf.Min(a.max.z, b.max.z) - Mathf.Max(a.min.z, b.min.z));
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+
+        static bool TryBounds(GameObject go, out Bounds bounds)
+        {
+            var renderers = go.GetComponentsInChildren<Renderer>();
+            if (renderers == null || renderers.Length == 0)
+            {
+                bounds = new Bounds(go.transform.position, Vector3.zero);
+                return false;
+            }
+
+            bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+                bounds.Encapsulate(renderers[i].bounds);
+            return true;
         }
 
         static void Footprint(GameObject parent, string name, float x, float z, float radius, Material mat)

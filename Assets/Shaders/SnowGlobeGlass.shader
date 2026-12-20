@@ -4,12 +4,12 @@ Shader "SnowGlobe/Glass"
     {
         _Tint ("Glass Tint", Color) = (0.70, 0.84, 0.93, 1)
         _FresnelPower ("Fresnel Power", Range(0.4, 10)) = 5.2
-        _FresnelIntensity ("Fresnel Intensity", Range(0, 4)) = 2.15
-        _ReflectionStrength ("Reflection Strength", Range(0, 3)) = 1.85
-        _Smoothness ("Smoothness", Range(0.5, 1)) = 0.985
+        _FresnelIntensity ("Fresnel Intensity", Range(0, 4)) = 0.72
+        _ReflectionStrength ("Reflection Strength", Range(0, 3)) = 0.22
+        _Smoothness ("Smoothness", Range(0.5, 1)) = 0.62
         _BaseAlpha ("Base Alpha", Range(0, 0.5)) = 0.028
-        _RimAlpha ("Rim Alpha", Range(0, 1)) = 0.86
-        _SpecularIntensity ("Specular Intensity", Range(0, 6)) = 2.8
+        _RimAlpha ("Rim Alpha", Range(0, 1)) = 0.62
+        _SpecularIntensity ("Specular Intensity", Range(0, 6)) = 0.04
         _Thickness ("Thickness Darkening", Range(0, 1)) = 0.18
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
@@ -39,10 +39,6 @@ Shader "SnowGlobe/Glass"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fog
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
-            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
 
@@ -87,15 +83,6 @@ Shader "SnowGlobe/Glass"
                 return output;
             }
 
-            half3 SpecularLobe(Light light, half3 normalWS, half3 viewDirWS, half smoothness)
-            {
-                half3 halfDir = SafeNormalize(light.direction + viewDirWS);
-                half NdotH = saturate(dot(normalWS, halfDir));
-                half specPower = exp2(10.0h * smoothness + 1.0h);
-                half spec = pow(NdotH, specPower) * light.distanceAttenuation * light.shadowAttenuation;
-                return light.color * spec;
-            }
-
             half4 frag(Varyings input) : SV_Target
             {
                 half3 normalWS = normalize(input.normalWS);
@@ -116,24 +103,21 @@ Shader "SnowGlobe/Glass"
                 inputData.fogCoord = input.fogFactor;
 
                 half3 env = GlossyEnvironmentReflection(reflectVec, input.positionWS, perceptualRoughness, 1.0h, inputData.normalizedScreenSpaceUV);
+                env = min(env, 1.15h);
 
                 Light mainLight = GetMainLight();
-                half3 specular = SpecularLobe(mainLight, normalWS, viewDirWS, _Smoothness) * _SpecularIntensity;
-
-                #if defined(_ADDITIONAL_LIGHTS)
-                uint lightsCount = GetAdditionalLightsCount();
-                LIGHT_LOOP_BEGIN(lightsCount)
-                    Light light = GetAdditionalLight(lightIndex, input.positionWS);
-                    specular += SpecularLobe(light, normalWS, viewDirWS, _Smoothness) * (_SpecularIntensity * 0.65h);
-                LIGHT_LOOP_END
-                #endif
+                half3 halfDir = SafeNormalize(mainLight.direction + viewDirWS);
+                half NdotH = saturate(dot(normalWS, halfDir));
+                half spec = pow(NdotH, 24.0h) * _SpecularIntensity;
+                spec = min(spec, 0.08h);
 
                 half3 color = _Tint.rgb * (0.035h + _Thickness * 0.10h * (1.0h - NdotV));
-                color += env * (_ReflectionStrength * (0.18h + fresnel * 0.95h));
-                color += specular;
-                color += fresnel * half3(0.88h, 0.95h, 1.0h);
+                color += env * (_ReflectionStrength * (0.12h + fresnel * 0.55h));
+                color += spec * mainLight.color;
+                color += fresnel * half3(0.78h, 0.86h, 0.94h);
 
-                half alpha = saturate(_BaseAlpha + fresnel * _RimAlpha + length(specular) * 0.10h);
+                half alpha = saturate(_BaseAlpha + fresnel * _RimAlpha);
+                color = min(color, 0.92h);
                 color = MixFog(color, input.fogFactor);
                 return half4(color, alpha);
             }
