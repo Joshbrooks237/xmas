@@ -68,8 +68,20 @@ namespace SnowGlobe.Editor
                 _v.Add(a); _v.Add(b); _v.Add(c); _v.Add(d);
                 _n.Add(na); _n.Add(nb); _n.Add(nc); _n.Add(nd);
                 _uv.Add(uva); _uv.Add(uvb); _uv.Add(uvc); _uv.Add(uvd);
-                _t.Add(i); _t.Add(i + 2); _t.Add(i + 1);
-                _t.Add(i); _t.Add(i + 3); _t.Add(i + 2);
+                Vector3 avgN = na + nb + nc + nd;
+                Vector3 face = Vector3.Cross(b - a, c - a);
+                if (face.sqrMagnitude < 1e-12f)
+                    face = Vector3.Cross(c - a, d - a);
+                if (Vector3.Dot(face, avgN) >= 0f)
+                {
+                    _t.Add(i); _t.Add(i + 1); _t.Add(i + 2);
+                    _t.Add(i); _t.Add(i + 2); _t.Add(i + 3);
+                }
+                else
+                {
+                    _t.Add(i); _t.Add(i + 2); _t.Add(i + 1);
+                    _t.Add(i); _t.Add(i + 3); _t.Add(i + 2);
+                }
             }
 
             public void AddTri(Vector3 a, Vector3 b, Vector3 c, Vector3 normal)
@@ -80,7 +92,14 @@ namespace SnowGlobe.Editor
                 _uv.Add(PlanarUv(a, normal));
                 _uv.Add(PlanarUv(b, normal));
                 _uv.Add(PlanarUv(c, normal));
-                _t.Add(i); _t.Add(i + 2); _t.Add(i + 1);
+                if (Vector3.Dot(Vector3.Cross(b - a, c - a), normal) >= 0f)
+                {
+                    _t.Add(i); _t.Add(i + 1); _t.Add(i + 2);
+                }
+                else
+                {
+                    _t.Add(i); _t.Add(i + 2); _t.Add(i + 1);
+                }
             }
 
             static Vector2 PlanarUv(Vector3 p, Vector3 normal)
@@ -451,10 +470,23 @@ namespace SnowGlobe.Editor
                         Vector3 p10 = TorusPoint(radius, tube, a1, b0);
                         Vector3 p01 = TorusPoint(radius, tube, a0, b1);
                         Vector3 p11 = TorusPoint(radius, tube, a1, b1);
-                        Vector3 n = (p00 + p10 + p01 + p11).normalized;
-                        AddQuad(center + rot * p00, center + rot * p10, center + rot * p11, center + rot * p01, rot * n);
+                        Vector3 n00 = TorusNormal(a0, b0);
+                        Vector3 n10 = TorusNormal(a1, b0);
+                        Vector3 n01 = TorusNormal(a0, b1);
+                        Vector3 n11 = TorusNormal(a1, b1);
+                        AddQuad(center + rot * p00, center + rot * p10, center + rot * p11, center + rot * p01,
+                            rot * n00, rot * n10, rot * n11, rot * n01,
+                            new Vector2(i / (float)segs, j / (float)tubeSegs),
+                            new Vector2((i + 1) / (float)segs, j / (float)tubeSegs),
+                            new Vector2((i + 1) / (float)segs, (j + 1) / (float)tubeSegs),
+                            new Vector2(i / (float)segs, (j + 1) / (float)tubeSegs));
                     }
                 }
+            }
+
+            static Vector3 TorusNormal(float a, float b)
+            {
+                return new Vector3(Mathf.Cos(a) * Mathf.Cos(b), Mathf.Sin(b), Mathf.Sin(a) * Mathf.Cos(b)).normalized;
             }
 
             static Vector3 TorusPoint(float radius, float tube, float a, float b)

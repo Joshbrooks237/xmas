@@ -35,7 +35,7 @@ Mesh:
   m_KeepVertices: 1
   m_KeepIndices: 1
   m_IndexFormat: 0
-  m_IndexBuffer: 0000020001000300050004000600080007000600090008000a000c000b000a000d000c00
+  m_IndexBuffer: 0000010002000300040005000600070008000600080009000a000b000c000a000c000d00
   m_VertexData:
     serializedVersion: 3
     m_VertexCount: 14

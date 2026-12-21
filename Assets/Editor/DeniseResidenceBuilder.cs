@@ -56,8 +56,10 @@ namespace SnowGlobe.Editor
 
             var stuccoTex = SaveTex(StuccoAlbedo(512), "DeniseStuccoAlbedo", true);
             var stuccoN = SaveNormal(StuccoHeight(512), "DeniseStuccoNormal", 1.15f);
-            var roofTex = SaveTex(TileAlbedo(512), "DeniseRoofAlbedo", true);
-            var roofN = SaveNormal(TileHeight(512), "DeniseRoofNormal", 1.7f);
+            var roofTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/Village/DeniseRoofShingle.png")
+                ?? SaveTex(TileAlbedo(512), "DeniseRoofAlbedo", true);
+            var roofN = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/Village/DeniseRoofShingleNormal.png")
+                ?? SaveNormal(TileHeight(512), "DeniseRoofNormal", 1.7f);
             var patioTex = SaveTex(Pavers(512), "DenisePatioAlbedo", true);
             var patioN = SaveNormal(PaversHeight(512), "DenisePatioNormal", 1.45f);
             var woodTex = SaveTex(Grain(512), "DeniseWoodAlbedo", true);
@@ -126,7 +128,7 @@ namespace SnowGlobe.Editor
             b.Box(m.DarkWood, new Vector3(0.118f, 0.028f, -0.049f), new Vector3(0.044f, 0.030f, 0.004f));
             b.Box(m.Trim, new Vector3(0.118f, 0.028f, -0.051f), new Vector3(0.002f, 0.030f, 0.002f));
 
-            b.ThickHip(m.Roof, 0.214f, 0.150f, plateY, 0.064f, 0.018f, 0.012f, 0.010f);
+            b.ThickHipOuter(m.Roof, 0.214f, 0.150f, plateY, 0.064f, 0.018f, 0.012f, 0.010f);
             b.ThickHipSoffit(m.Soffit, 0.214f, 0.150f, plateY, 0.064f, 0.018f, 0.012f, 0.010f);
             b.Box(m.Fascia, new Vector3(-0.012f, plateY + 0.002f, -0.080f), new Vector3(0.230f, 0.008f, 0.008f));
             b.Box(m.Fascia, new Vector3(-0.012f, plateY + 0.002f, 0.088f), new Vector3(0.230f, 0.008f, 0.008f));

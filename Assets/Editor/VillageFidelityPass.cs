@@ -565,7 +565,7 @@ namespace SnowGlobe.Editor
             Mesh backQuad = VillageLook.SignQuad(false);
             var board = new GameObject("Name Plate");
             board.transform.SetParent(sign.transform, false);
-            board.transform.localPosition = new Vector3(0f, 0.088f, 0.0048f);
+            board.transform.localPosition = new Vector3(0f, 0.088f, 0.0066f);
             board.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             board.transform.localScale = new Vector3(0.186f, 0.046f, 1f);
             board.AddComponent<MeshFilter>().sharedMesh = quad;
@@ -573,7 +573,7 @@ namespace SnowGlobe.Editor
 
             var back = new GameObject("Name Plate Back");
             back.transform.SetParent(sign.transform, false);
-            back.transform.localPosition = new Vector3(0f, 0.088f, -0.0048f);
+            back.transform.localPosition = new Vector3(0f, 0.088f, -0.0052f);
             back.transform.localRotation = Quaternion.identity;
             back.transform.localScale = new Vector3(0.186f, 0.046f, 1f);
             back.AddComponent<MeshFilter>().sharedMesh = backQuad;

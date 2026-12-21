@@ -474,6 +474,8 @@ namespace SnowGlobe.Editor
                     continue;
                 if (!transform.name.Contains("Shrub") && !transform.name.Contains("Hedge"))
                     continue;
+                if (transform.name == "VillageShrub" && transform.GetComponent<MeshFilter>() != null)
+                    continue;
                 if (transform.parent != null && (transform.parent.name.Contains("Shrub") || transform.parent.name.Contains("Hedge")))
                     continue;
 
@@ -522,6 +524,8 @@ namespace SnowGlobe.Editor
                 if (transform == null)
                     continue;
                 if (!transform.name.Contains("Shrub") && !transform.name.Contains("Hedge"))
+                    continue;
+                if (transform.name == "VillageShrub" && transform.GetComponent<MeshFilter>() != null)
                     continue;
                 if (transform.parent != null && (transform.parent.name.Contains("Shrub") || transform.parent.name.Contains("Hedge")))
                     continue;
@@ -573,6 +577,8 @@ namespace SnowGlobe.Editor
                 if (transform == null)
                     continue;
                 if (!transform.name.Contains("Shrub") && !transform.name.Contains("Hedge"))
+                    continue;
+                if (transform.name == "VillageShrub" && transform.GetComponent<MeshFilter>() != null)
                     continue;
                 if (transform.parent != null && (transform.parent.name.Contains("Shrub") || transform.parent.name.Contains("Hedge")))
                     continue;
@@ -4690,6 +4696,8 @@ namespace SnowGlobe.Editor
                 string n = transform.name;
                 if (!n.Contains("Shrub") && !n.Contains("Hedge") && !n.Contains("Palm"))
                     continue;
+                if (n == "VillageShrub" && transform.GetComponent<MeshFilter>() != null)
+                    continue;
                 if (transform.parent != null && (transform.parent.name.Contains("Shrub") || transform.parent.name.Contains("Hedge") || transform.parent.name.Contains("Palm")))
                     continue;
 
@@ -4718,7 +4726,8 @@ namespace SnowGlobe.Editor
                     continue;
                 string n = transform.name;
                 bool mover = n.Contains("Lamp") || n.StartsWith("Loop Cane") || n.StartsWith("Snow Drift")
-                    || n.StartsWith("Stoop Snow") || n.Contains("Shrub") || n.Contains("Snowman")
+                    || n.StartsWith("Stoop Snow") || (n.Contains("Shrub") && !(n == "VillageShrub" && transform.GetComponent<MeshFilter>() != null))
+                    || n.Contains("Snowman")
                     || n.Contains("Mailbox") || n.Contains("Gift");
                 if (!mover)
                     continue;
