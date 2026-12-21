@@ -8,13 +8,15 @@ using UnityEngine;
 namespace SnowGlobe.Editor
 {
     /// <summary>
-    /// Inspection, reporting and capture tooling for the village lighting work. Read-only: it never edits
-    /// the scene, lights, materials or assets. Nothing runs unless a command file exists.
+    /// Command runner for the village lighting work. dump, capture and shrubreport are read-only; stage1 and
+    /// stage1save delegate to VillageLightingStage1. Nothing runs unless a command file exists.
     /// Drive it by dropping Logs/lighting-cmd.txt with one of:
     ///   dump                 write every light and the render settings to Logs/lighting-dump.txt
     ///   capture &lt;label&gt;      render the fixed review cameras to Home Previews/Lighting Review/
     ///   shrubreport &lt;label&gt;  write hedge/override/integrity numbers to Logs/shrub-report-&lt;label&gt;.txt
-    /// Results are written to Logs/lighting-done.txt, including whether the open scene is dirty.
+    ///   stage1 | stage1save  apply lighting Stage 1 in memory / apply and save (see VillageLightingStage1)
+    /// Results are written to Logs/lighting-done.txt. The sceneDirty value is informational only: script edits made
+    /// without Undo/SetDirty may not raise it, so verify with a file hash instead.
     /// </summary>
     [InitializeOnLoad]
     public static class VillageLightingPass
@@ -51,6 +53,12 @@ namespace SnowGlobe.Editor
                         break;
                     case "capture":
                         CaptureSet(parts.Length > 1 ? parts[1] : "shot");
+                        break;
+                    case "stage1":
+                        VillageLightingStage1.Apply(false);
+                        break;
+                    case "stage1save":
+                        VillageLightingStage1.Apply(true);
                         break;
                     case "shrubreport":
                         ShrubReport(parts.Length > 1 ? parts[1] : "report");
