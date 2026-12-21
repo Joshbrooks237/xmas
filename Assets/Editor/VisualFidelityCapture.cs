@@ -512,7 +512,11 @@ namespace SnowGlobe.Editor
             }
 
             if (plate != null)
+            {
                 camPos = KeepFrontalSignCamera(camPos, plate, village);
+                if (CameraBlocked(camPos) || !PlateClearFrom(camPos, plate))
+                    camPos = SlideUntilPlateClear(camPos, plate, village, true);
+            }
             else if (home != null)
                 camPos = ClearWalkCamera(camPos, look, front, right, village);
             File.AppendAllText("Logs/village-cameras.txt",
@@ -656,10 +660,10 @@ namespace SnowGlobe.Editor
             side.Normalize();
 
             float[] dists = streetSign
-                ? new[] { 0.24f, 0.30f, 0.36f, 0.20f, 0.42f, 0.50f, 0.58f }
-                : new[] { 0.24f, 0.30f, 0.36f, 0.20f, 0.42f, 0.50f, 0.58f };
-            float[] sides = { 0.00f, 0.10f, -0.10f, 0.18f, -0.18f, 0.26f, -0.26f, 0.34f, -0.34f, 0.42f, -0.42f, 0.52f, -0.52f };
-            float[] lifts = { 0.02f, 0.08f, 0.14f };
+                ? new[] { 0.28f, 0.34f, 0.22f, 0.40f, 0.48f, 0.56f, 0.64f }
+                : new[] { 0.30f, 0.36f, 0.24f, 0.42f, 0.50f, 0.58f, 0.66f };
+            float[] sides = { 0.00f, 0.10f, -0.10f, 0.18f, -0.18f, 0.26f, -0.26f, 0.34f, -0.34f, 0.42f, -0.42f, 0.52f, -0.52f, 0.62f, -0.62f };
+            float[] lifts = { 0.02f, 0.08f, 0.14f, 0.20f };
             Vector3 best = look + facing * dists[0];
             best.y = WalkEyeY(best, village) + 0.02f;
             int bestScore = 999;
@@ -673,7 +677,7 @@ namespace SnowGlobe.Editor
                     {
                         Vector3 candidate = look + facing * dists[di] + side * sides[si];
                         candidate.y = WalkEyeY(candidate, village) + lifts[li];
-                        bool inside = CameraBlocked(candidate) || CameraNoseBlocked(candidate, look, plate);
+                        bool inside = CameraBlocked(candidate) || CameraNearLamp(candidate) || CameraNoseBlocked(candidate, look, plate);
                         bool plateClear = plate == null || PlateClearFrom(candidate, plate);
                         bool viewClear = plateClear || !ViewBlocked(candidate, look);
                         int score = 0;
@@ -1013,6 +1017,22 @@ namespace SnowGlobe.Editor
             return ViewBlocked(camPos, camPos + dir * 0.08f);
         }
 
+        static bool CameraNearLamp(Vector3 camPos)
+        {
+            foreach (var renderer in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (renderer == null || !renderer.enabled || !IsCaptureLamp(renderer))
+                    continue;
+
+                Bounds bounds = renderer.bounds;
+                bounds.Expand(0.08f);
+                if (bounds.Contains(camPos))
+                    return true;
+            }
+
+            return false;
+        }
+
         static bool CameraBlocked(Vector3 camPos)
         {
             var overlaps = Physics.OverlapSphere(camPos, 0.022f, ~0, QueryTriggerInteraction.Ignore);
@@ -1039,6 +1059,14 @@ namespace SnowGlobe.Editor
                 if (IsCaptureFoliage(renderer))
                 {
                     bounds.Expand(0.03f);
+                    if (bounds.Contains(camPos))
+                        return true;
+                    continue;
+                }
+
+                if (IsCaptureLamp(renderer))
+                {
+                    bounds.Expand(0.05f);
                     if (bounds.Contains(camPos))
                         return true;
                     continue;
@@ -1079,7 +1107,7 @@ namespace SnowGlobe.Editor
                 if (n.Contains("Contact") || n.Contains("SnowTerrain") || n.Contains("Glass")
                     || n.Contains("Globe") || n.Contains("Base") || n.Contains("PackedSnow")
                     || n.Contains("Neighborhood Loop") || n.Contains("Park Ring") || n.Contains("Park Path")
-                    || n.Contains("Street") || n.Contains("Road") || n.Contains("Curb")
+                    || IsIgnoredRoadSurface(n)
                     || n.Contains("Snow Terrain") || n.Contains("Sign") || n.Contains("Name Plate")
                     || n.Contains("Board") || n.Contains("Plaque"))
                     return true;
@@ -1098,11 +1126,31 @@ namespace SnowGlobe.Editor
                 if (n.Contains("Contact") || n.Contains("SnowTerrain") || n.Contains("Glass")
                     || n.Contains("Globe") || n.Contains("Base") || n.Contains("PackedSnow")
                     || n.Contains("Neighborhood Loop") || n.Contains("Park Ring") || n.Contains("Park Path")
-                    || n.Contains("Street") || n.Contains("Road") || n.Contains("Curb")
+                    || IsIgnoredRoadSurface(n)
                     || n.Contains("Snow Terrain") || n.Contains("Sign") || n.Contains("Name Plate")
                     || n.Contains("Board") || n.Contains("Plaque")
                     || n == "DAVE & DORI" || n == "ROBERT" || n == "SHARON" || n == "ALAN HARVEY"
                     || n == "JOHN HARVEY" || n == "KAREN & MIKE" || n == "DENISE")
+                    return true;
+                t = t.parent;
+            }
+
+            return false;
+        }
+
+        static bool IsIgnoredRoadSurface(string name)
+        {
+            if (string.IsNullOrEmpty(name) || name.Contains("Lamp"))
+                return false;
+            return name.Contains("Street") || name.Contains("Road") || name.Contains("Curb");
+        }
+
+        static bool IsCaptureLamp(Renderer renderer)
+        {
+            Transform t = renderer.transform;
+            while (t != null)
+            {
+                if (t.name.Contains("Lamp"))
                     return true;
                 t = t.parent;
             }

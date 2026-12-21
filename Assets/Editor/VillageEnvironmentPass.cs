@@ -142,9 +142,25 @@ namespace SnowGlobe.Editor
             RestoreMaguireStreetSign();
             UnblockSharonStreetSign();
             ClearDeniseYardSign();
-            NudgeAway("Snowman Denise", "Live Laugh Love Sign", 0.40f);
+            NudgeAway("Snowman Denise", "Live Laugh Love Sign", 0.58f);
             ClearTreeOffSign("Live Laugh Love Sign");
             ClearTreeOffSign("Live Laugh Love Sign Back");
+            PullHomeSignsStreetwardForBacks();
+            ClearLampsFromSignViews();
+            UnblockSharonStreetSign();
+            NudgeAway("Snowman Denise", "Live Laugh Love Sign", 0.58f);
+            ContainVillageLamps();
+            ClearLampsFromSignViews();
+            ContainVillageLamps();
+            RestoreSquareLamps();
+            ReseatHomeSignOnLot("DENISE", -0.16f);
+            ReseatHomeSignOnLot("SHARON", 0.18f);
+            ClearSnowmanOffYardSign();
+            ClearLampsFromSignViews();
+            SlideLampOutOfSignViews("Road Lamp Brooks", GameObject.Find("Village"), GameObject.Find("Village Square"), true);
+            SlideLampOutOfSignViews("Square Lamp SW", GameObject.Find("Village"), GameObject.Find("Village Square"), false);
+            SlideLampOutOfSignViews("Square Lamp SE", GameObject.Find("Village"), GameObject.Find("Village Square"), false);
+            ContainVillageLamps();
             NormalizeShrubsAndHedges();
             PlaceContactShadows();
             EnsureReadableSigns();
@@ -1904,11 +1920,11 @@ namespace SnowGlobe.Editor
 
             SignSightRenderers = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
             PlantDeniseYardSign(village, square);
-            NudgeAway("Snowman Denise", "Live Laugh Love Sign", 0.40f);
+            NudgeAway("Snowman Denise", "Live Laugh Love Sign", 0.58f);
             NudgeAway("Loop Lamp 5", "Live Laugh Love Sign", 0.26f);
             SweepBlockedSignProps();
             PlantDeniseYardSign(village, square);
-            NudgeAway("Snowman Denise", "Live Laugh Love Sign", 0.40f);
+            NudgeAway("Snowman Denise", "Live Laugh Love Sign", 0.58f);
             OrientDeniseYardSign();
             SignSightRenderers = null;
         }
@@ -1972,6 +1988,11 @@ namespace SnowGlobe.Editor
                         float along = Vector3.Dot(candidateFlat - squareFlat, radial);
                         if (along > maxHouseward)
                             continue;
+                        Vector3 toHouse = candidateFlat - homeFlat;
+                        if (toHouse.magnitude > 0.46f)
+                            continue;
+                        if (Mathf.Abs(Vector3.Dot(candidateFlat - squareFlat, tangent)) > 0.28f)
+                            continue;
 
                         MoveDeniseYardSign(board, back, post, candidate, -radial);
                         int score = DeniseYardSignScore(board, back);
@@ -1998,7 +2019,7 @@ namespace SnowGlobe.Editor
             int front = CountPlateViewBlocks(board.transform, board.transform);
             int rear = back != null ? CountBackPlateBlocks(back.transform, back.transform) : 0;
             int score = front * 8 + rear * 6;
-            score += NearbyPropPenalty("Snowman Denise", board.transform.position, 0.38f);
+            score += NearbyPropPenalty("Snowman Denise", board.transform.position, 0.54f);
             score += NearbyPropPenalty("Loop Lamp 5", board.transform.position, 0.24f);
             score += NearbyPropPenalty("DENISE", board.transform.position, 0.20f);
             return score;
@@ -2613,7 +2634,7 @@ namespace SnowGlobe.Editor
                 return false;
 
             bool moved = false;
-            for (int attempt = 0; attempt < 8; attempt++)
+            for (int attempt = 0; attempt < 14; attempt++)
             {
                 string blockingSign = LampBlockingSign(lamp.transform, village, square);
                 if (blockingSign == null)
@@ -2639,12 +2660,30 @@ namespace SnowGlobe.Editor
                         side = -side;
                     lamp.transform.position += side * 0.08f;
                     SeatOnSnow(lamp, 0.03f);
+                    Vector3 yardLocal = village.transform.InverseTransformPoint(lamp.transform.position);
+                    float yardR = new Vector2(yardLocal.x, yardLocal.z).magnitude;
+                    if (yardR > 1.05f || yardR < 0.28f)
+                    {
+                        yardLocal.x *= Mathf.Clamp(yardR, 0.36f, 0.96f) / Mathf.Max(0.001f, yardR);
+                        yardLocal.z *= Mathf.Clamp(yardR, 0.36f, 0.96f) / Mathf.Max(0.001f, yardR);
+                        yardLocal.y = VillageMeshKit.FootprintY(yardLocal.x, yardLocal.z, 0.04f);
+                        lamp.transform.position = village.transform.TransformPoint(yardLocal);
+                    }
                 }
 
                 moved = true;
             }
 
             return moved;
+        }
+
+        static bool LampBlockingSignName(string lampName, string signName, GameObject village, GameObject square)
+        {
+            var lamp = GameObject.Find(lampName);
+            if (lamp == null)
+                return false;
+
+            return LampBlockingSign(lamp.transform, village, square) == signName;
         }
 
         static string LampBlockingSign(Transform lamp, GameObject village, GameObject square)
@@ -2681,7 +2720,11 @@ namespace SnowGlobe.Editor
                 float angleDelta = Mathf.Abs(Mathf.DeltaAngle(
                     Mathf.Atan2(lampLocal.x, lampLocal.z) * Mathf.Rad2Deg,
                     Mathf.Atan2(signLocal.x, signLocal.z) * Mathf.Rad2Deg));
-                bool nearSignAngle = angleDelta < 11f;
+                Vector3 lampFlat = lamp.position;
+                lampFlat.y = 0f;
+                Vector3 signFlat = sign.transform.position;
+                signFlat.y = 0f;
+                bool nearSignAngle = angleDelta < 11f && Vector3.Distance(lampFlat, signFlat) < 0.52f;
                 if (inFrontOfPlate || besideCamera || nearSignAngle)
                     return signName;
             }
@@ -3266,7 +3309,7 @@ namespace SnowGlobe.Editor
             string[] signs =
             {
                 "DAVE & DORI", "ROBERT", "SHARON", "ALAN HARVEY", "JOHN HARVEY", "KAREN & MIKE", "DENISE",
-                "HARVEY Sign", "BROOKS Entrance"
+                "HARVEY Sign", "BROOKS Entrance", "MAGUIRE Sign"
             };
 
             foreach (string signName in signs)
@@ -3305,9 +3348,9 @@ namespace SnowGlobe.Editor
                 Vector3 best = sign.transform.position;
                 int bestScore = startFront * 20 + startBack * 16;
                 bool found = false;
-                for (int ri = 0; ri < 6 && !found; ri++)
+                for (int ri = 0; ri < 12 && !found; ri++)
                 {
-                    float radius = outerCurb + 0.010f - ri * 0.010f;
+                    float radius = outerCurb + 0.010f - ri * 0.012f;
                     for (int si = 0; si <= 10 && !found; si++)
                     {
                         int sideCount = si == 0 ? 1 : 2;
@@ -3323,6 +3366,8 @@ namespace SnowGlobe.Editor
                             if (fromSquare.magnitude > outerCurb + 0.028f)
                                 continue;
                             if (OverlapsOtherSign(signName, candidate, 0.16f))
+                                continue;
+                            if (!SignStaysOnHomeLot(signName, candidate))
                                 continue;
 
                             sign.transform.position = candidate;
@@ -3365,6 +3410,326 @@ namespace SnowGlobe.Editor
             }
 
             SignSightRenderers = null;
+        }
+
+        static void PullHomeSignsStreetwardForBacks()
+        {
+            var village = GameObject.Find("Village");
+            var square = GameObject.Find("Village Square");
+            if (village == null || square == null)
+                return;
+
+            SignSightRenderers = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            float scale = Mathf.Max(0.01f, village.transform.lossyScale.x);
+            float streetR = VillageNeighborhoodBuild.StreetRadius * scale;
+            float outerCurb = (VillageNeighborhoodBuild.StreetRadius + VillageNeighborhoodBuild.StreetWidth * 0.5f) * scale;
+            float minR = streetR + 0.018f;
+            Vector3 squareFlat = square.transform.position;
+            squareFlat.y = 0f;
+
+            string[] homes =
+            {
+                "DAVE & DORI", "ROBERT", "SHARON", "ALAN HARVEY", "JOHN HARVEY", "KAREN & MIKE", "DENISE",
+                "HARVEY Sign", "BROOKS Entrance", "MAGUIRE Sign"
+            };
+
+            foreach (string signName in homes)
+            {
+                var sign = GameObject.Find(signName);
+                if (sign == null)
+                    continue;
+
+                Transform plate = sign.transform.Find("Name Plate")
+                    ?? sign.transform.Find("Board")
+                    ?? sign.transform.Find("BROOKS Plaque")
+                    ?? sign.transform;
+                Transform back = sign.transform.Find("Name Plate Back")
+                    ?? sign.transform.Find("Board Back")
+                    ?? sign.transform.Find("BROOKS Plaque Back");
+                if (back == null)
+                    continue;
+
+                int startFront = CountPlateViewBlocks(plate, sign.transform);
+                int startBack = CountBackPlateBlocks(back, sign.transform);
+                if (startFront == 0 && startBack == 0)
+                    continue;
+
+                Vector3 original = sign.transform.position;
+                Quaternion originalRot = sign.transform.rotation;
+                Vector3 radial = HomeRadial(signName, squareFlat, sign.transform.position);
+                if (signName == "HARVEY Sign" || signName == "BROOKS Entrance" || signName == "MAGUIRE Sign")
+                {
+                    Vector3 fromSquare = sign.transform.position - squareFlat;
+                    fromSquare.y = 0f;
+                    if (fromSquare.sqrMagnitude > 0.0001f)
+                        radial = fromSquare.normalized;
+                }
+
+                Vector3 tangent = Vector3.Cross(Vector3.up, radial).normalized;
+                Vector3 best = original;
+                int bestScore = startFront * 20 + startBack * 16;
+                bool found = false;
+                for (int ri = 0; ri < 10 && !found; ri++)
+                {
+                    float radius = Mathf.Lerp(outerCurb - 0.004f, minR, ri / 9f);
+                    for (int si = 0; si <= 8 && !found; si++)
+                    {
+                        int sideCount = si == 0 ? 1 : 2;
+                        for (int sideIndex = 0; sideIndex < sideCount; sideIndex++)
+                        {
+                            float side = si == 0 ? 0f : (sideIndex == 0 ? -1f : 1f) * si * 0.022f;
+                            Vector3 candidate = squareFlat + radial * radius + tangent * side;
+                            Vector3 local = village.transform.InverseTransformPoint(candidate);
+                            local.y = VillageMeshKit.SnowHeight(local.x, local.z);
+                            candidate = village.transform.TransformPoint(local);
+                            if (OverlapsOtherSign(signName, candidate, 0.16f))
+                                continue;
+                            if (!SignStaysOnHomeLot(signName, candidate))
+                                continue;
+
+                            sign.transform.position = candidate;
+                            sign.transform.rotation = Quaternion.LookRotation(-radial, Vector3.up);
+                            FacePlantedSign(sign);
+                            int front = CountPlateViewBlocks(plate, sign.transform);
+                            int rear = CountBackPlateBlocks(back, sign.transform);
+                            if (startFront == 0 && front > 0)
+                                continue;
+
+                            int score = front * 20 + rear * 16 + si + ri;
+                            if (score < bestScore)
+                            {
+                                bestScore = score;
+                                best = candidate;
+                            }
+
+                            if (front == 0 && rear == 0)
+                            {
+                                best = candidate;
+                                found = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                sign.transform.position = best;
+                sign.transform.rotation = Quaternion.LookRotation(-radial, Vector3.up);
+                FacePlantedSign(sign);
+                if (startFront == 0 && CountPlateViewBlocks(plate, sign.transform) > 0)
+                {
+                    sign.transform.SetPositionAndRotation(original, originalRot);
+                    FacePlantedSign(sign);
+                }
+
+                LastTreeClear += signName + " streetBack front=" + CountPlateViewBlocks(plate, sign.transform)
+                    + " back=" + CountBackPlateBlocks(back, sign.transform)
+                    + " pos=" + sign.transform.position.ToString("F3") + "\n";
+            }
+
+            SignSightRenderers = null;
+        }
+
+        static bool SignStaysOnHomeLot(string signName, Vector3 candidate)
+        {
+            string homeName = HomeNameForSign(signName);
+            if (string.IsNullOrEmpty(homeName))
+                return true;
+
+            var home = GameObject.Find(homeName);
+            if (home == null)
+                return true;
+
+            Vector3 toHome = candidate - home.transform.position;
+            toHome.y = 0f;
+            float maxDist = signName == "SHARON" || signName == "ROBERT" || signName == "DENISE" ? 0.46f : 0.58f;
+            if (toHome.magnitude > maxDist)
+                return false;
+
+            var square = GameObject.Find("Village Square");
+            if (square == null)
+                return true;
+
+            Vector3 squareFlat = square.transform.position;
+            squareFlat.y = 0f;
+            Vector3 radial = home.transform.position - squareFlat;
+            radial.y = 0f;
+            if (radial.sqrMagnitude < 0.0001f)
+                return true;
+            radial.Normalize();
+            Vector3 tangent = Vector3.Cross(Vector3.up, radial).normalized;
+            Vector3 fromSquare = candidate - squareFlat;
+            fromSquare.y = 0f;
+            float lateral = Mathf.Abs(Vector3.Dot(fromSquare, tangent));
+            float maxLateral = signName == "DENISE" || signName == "SHARON" ? 0.20f : 0.28f;
+            return lateral <= maxLateral;
+        }
+
+        static void RestoreSquareLamps()
+        {
+            PlaceAlongLot("Square Lamp SW", 208f, 0.40f, 0f, 1.00f);
+            PlaceAlongLot("Square Lamp SE", 152f, 0.40f, 0f, 1.00f);
+            PlaceAlongLot("Square Lamp NW", 332f, 0.40f, 0f, 1.00f);
+            PlaceAlongLot("Square Lamp NE", 28f, 0.40f, 0f, 1.00f);
+        }
+
+        static void ReseatHomeSignOnLot(string signName, float preferredSide)
+        {
+            var sign = GameObject.Find(signName);
+            var village = GameObject.Find("Village");
+            var square = GameObject.Find("Village Square");
+            if (sign == null || village == null || square == null)
+                return;
+
+            Transform plate = sign.transform.Find("Name Plate") ?? sign.transform;
+            SignSightRenderers = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            Vector3 squareFlat = square.transform.position;
+            squareFlat.y = 0f;
+            Vector3 radial = HomeRadial(signName, squareFlat, sign.transform.position);
+            Vector3 tangent = Vector3.Cross(Vector3.up, radial).normalized;
+            float scale = Mathf.Max(0.01f, village.transform.lossyScale.x);
+            float plantR = (VillageNeighborhoodBuild.StreetRadius + VillageNeighborhoodBuild.StreetWidth * 0.5f) * scale - 0.010f;
+            Vector3 original = sign.transform.position;
+            Quaternion originalRot = sign.transform.rotation;
+            int originalBlocked = CountPlateViewBlocks(plate, sign.transform);
+            Vector3 best = original;
+            int bestBlocked = originalBlocked;
+            float[] sides =
+            {
+                preferredSide, -preferredSide, preferredSide + 0.08f, preferredSide - 0.08f,
+                0.10f, -0.10f, 0.16f, -0.16f, 0.00f
+            };
+
+            for (int ri = 0; ri < 5; ri++)
+            {
+                float radius = plantR - ri * 0.012f;
+                for (int i = 0; i < sides.Length; i++)
+                {
+                    Vector3 candidate = squareFlat + radial * radius + tangent * sides[i];
+                    Vector3 local = village.transform.InverseTransformPoint(candidate);
+                    local.y = VillageMeshKit.SnowHeight(local.x, local.z);
+                    candidate = village.transform.TransformPoint(local);
+                    if (!SignStaysOnHomeLot(signName, candidate) || OverlapsOtherSign(signName, candidate, 0.16f))
+                        continue;
+
+                    sign.transform.position = candidate;
+                    sign.transform.rotation = Quaternion.LookRotation(-radial, Vector3.up);
+                    FacePlantedSign(sign);
+                    int blocked = CountPlateViewBlocks(plate, sign.transform);
+                    if (blocked < bestBlocked)
+                    {
+                        bestBlocked = blocked;
+                        best = candidate;
+                    }
+
+                    if (blocked == 0)
+                    {
+                        best = candidate;
+                        ri = 99;
+                        break;
+                    }
+                }
+            }
+
+            sign.transform.position = best;
+            sign.transform.rotation = Quaternion.LookRotation(-radial, Vector3.up);
+            FacePlantedSign(sign);
+            if (SignStaysOnHomeLot(signName, original) && originalBlocked < bestBlocked)
+            {
+                sign.transform.SetPositionAndRotation(original, originalRot);
+                FacePlantedSign(sign);
+            }
+
+            LastTreeClear += signName + " reseat blocked=" + CountPlateViewBlocks(plate, sign.transform)
+                + " pos=" + sign.transform.position.ToString("F3") + "\n";
+            SignSightRenderers = null;
+        }
+
+        static void ClearSnowmanOffYardSign()
+        {
+            var snowman = GameObject.Find("Snowman Denise");
+            var board = GameObject.Find("Live Laugh Love Sign");
+            var village = GameObject.Find("Village");
+            if (snowman == null || board == null || village == null)
+                return;
+
+            SignSightRenderers = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            Vector3 toStreet = StreetDirection(board.transform.position, board.transform.forward);
+            Vector3 side = Vector3.Cross(Vector3.up, toStreet).normalized;
+            Vector3 original = snowman.transform.position;
+            Vector3 best = original;
+            int bestBlocked = CountPlateViewBlocks(board.transform, board.transform);
+            float[] offsets = { 0.42f, -0.42f, 0.50f, -0.50f, 0.58f, -0.58f, 0.34f, -0.34f };
+            for (int i = 0; i < offsets.Length; i++)
+            {
+                Vector3 candidate = board.transform.position + side * offsets[i] - toStreet * 0.06f;
+                Vector3 local = village.transform.InverseTransformPoint(candidate);
+                local.y = VillageMeshKit.SnowHeight(local.x, local.z);
+                candidate = village.transform.TransformPoint(local);
+                snowman.transform.position = candidate;
+                SeatOnSnow(snowman, 0.03f);
+                int blocked = CountPlateViewBlocks(board.transform, board.transform);
+                Vector3 delta = snowman.transform.position - board.transform.position;
+                delta.y = 0f;
+                if (delta.magnitude < 0.36f)
+                    blocked += 4;
+                if (blocked < bestBlocked)
+                {
+                    bestBlocked = blocked;
+                    best = snowman.transform.position;
+                }
+
+                if (blocked == 0)
+                {
+                    best = snowman.transform.position;
+                    break;
+                }
+            }
+
+            snowman.transform.position = best;
+            SeatOnSnow(snowman, 0.03f);
+            LastTreeClear += "Snowman Denise clear blocked=" + CountPlateViewBlocks(board.transform, board.transform)
+                + " pos=" + snowman.transform.position.ToString("F3") + "\n";
+            SignSightRenderers = null;
+        }
+
+        static void ContainVillageLamps()
+        {
+            var village = GameObject.Find("Village");
+            if (village == null)
+                return;
+
+            string[] lamps =
+            {
+                "Brooks Path Lamp", "Harvey Path Lamp", "Maguire Path Lamp", "Denise Path Lamp",
+                "Park Lamp W", "Park Lamp E", "Square Lamp SW", "Square Lamp SE", "Square Lamp NW", "Square Lamp NE"
+            };
+
+            bool restore = false;
+            foreach (string lampName in lamps)
+            {
+                var lamp = GameObject.Find(lampName);
+                if (lamp == null)
+                    continue;
+
+                Vector3 local = village.transform.InverseTransformPoint(lamp.transform.position);
+                float radius = new Vector2(local.x, local.z).magnitude;
+                if (radius > 1.12f || radius < 0.28f)
+                    restore = true;
+            }
+
+            if (!restore)
+                return;
+
+            PlaceLampBesideHome("Brooks Path Lamp", "David and Dori Retreat", 0.38f, 0.04f);
+            PlaceLampBesideHome("Harvey Path Lamp", "Alan Harvey Residence", -0.36f, 0.04f);
+            PlaceLampBesideHome("Maguire Path Lamp", "Karen and Mike Ranch", -0.56f, 0.10f);
+            PlaceLampBesideHome("Denise Path Lamp", "Denise Brooks Residence", -0.40f, 0.02f);
+            PlaceAlongLot("Park Lamp W", 300f, 0.36f, 0f, 0.96f);
+            PlaceAlongLot("Park Lamp E", 70f, 0.36f, 0f, 0.96f);
+            PlaceAlongLot("Square Lamp SW", 208f, 0.40f, 0f, 1.00f);
+            PlaceAlongLot("Square Lamp SE", 152f, 0.40f, 0f, 1.00f);
+            PlaceAlongLot("Square Lamp NW", 332f, 0.40f, 0f, 1.00f);
+            PlaceAlongLot("Square Lamp NE", 28f, 0.40f, 0f, 1.00f);
         }
 
         static void SeatHomeSignsOnOpenWalk()
@@ -3464,11 +3829,16 @@ namespace SnowGlobe.Editor
 
             Transform plate = sign.transform.Find("Name Plate") ?? sign.transform;
             SignSightRenderers = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
-            if (CountPlateViewBlocks(plate, sign.transform) == 0)
+            bool lampBlocks = LampBlockingSignName("Road Lamp Harvey", "SHARON", village, square)
+                || LampBlockingSignName("Loop Lamp 3", "SHARON", village, square);
+            if (CountPlateViewBlocks(plate, sign.transform) == 0 && !lampBlocks)
             {
                 SignSightRenderers = null;
                 return;
             }
+
+            SlideLampOutOfSignViews("Road Lamp Harvey", village, square, true);
+            SlideLampOutOfSignViews("Loop Lamp 3", village, square, true);
 
             Vector3 squareFlat = square.transform.position;
             squareFlat.y = 0f;
