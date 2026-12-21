@@ -35,6 +35,7 @@ namespace SnowGlobe
         SnowGlobeOrbitCamera _orbit;
         Transform _glass;
         Transform _snow;
+        Transform _streets;
         Mode _mode = Mode.Orbit;
         float _orbitFov;
         float _orbitNear;
@@ -55,7 +56,27 @@ namespace SnowGlobe
         readonly List<Renderer> _glassRenderers = new List<Renderer>();
         readonly List<Material> _glassMaterials = new List<Material>();
         readonly List<GlassState> _glassRest = new List<GlassState>();
-        readonly List<Bounds> _blockers = new List<Bounds>();
+        readonly List<ObbBlocker> _blockers = new List<ObbBlocker>();
+
+        struct ObbBlocker
+        {
+            public string name;
+            public Vector3 center;
+            public Vector3 right;
+            public Vector3 forward;
+            public float halfX;
+            public float halfZ;
+
+            public Vector3 ClosestPointXZ(Vector3 point)
+            {
+                Vector3 d = point - center;
+                float lx = Mathf.Clamp(Vector3.Dot(d, right), -halfX, halfX);
+                float lz = Mathf.Clamp(Vector3.Dot(d, forward), -halfZ, halfZ);
+                Vector3 c = center + right * lx + forward * lz;
+                c.y = point.y;
+                return c;
+            }
+        }
 
         struct GlassState
         {
@@ -158,6 +179,10 @@ namespace SnowGlobe
             GameObject snow = GameObject.Find("Snow Terrain");
             if (snow != null)
                 _snow = snow.transform;
+
+            GameObject streets = GameObject.Find("Village Streets");
+            if (streets != null)
+                _streets = streets.transform;
 
             _glassRenderers.Clear();
             CacheGlassRenderer("Glass Outer");
@@ -293,21 +318,27 @@ namespace SnowGlobe
         {
             if (WasEscapePressed())
             {
-                if (_mouseLook)
+                if (_mouseLook || Cursor.lockState == CursorLockMode.Locked)
                 {
                     _mouseLook = false;
                     UnlockMouse();
                 }
             }
 
-            if (WasClickPressed() && !_mouseLook)
+            if (WasClickPressed() && Cursor.lockState != CursorLockMode.Locked)
             {
                 _mouseLook = true;
                 LockMouse();
             }
 
+            // In WebGL, browsers block Pointer Lock outside a synchronous click gesture.
+            // Use free look when pointer is locked, and left-button drag look otherwise.
+            bool canLook = Cursor.lockState == CursorLockMode.Locked || IsPrimaryButtonHeld();
+            if (!canLook)
+                return;
+
             Vector2 delta = ReadLookDelta();
-            if (!_mouseLook && delta.sqrMagnitude < 0.0001f)
+            if (delta.sqrMagnitude < 0.0001f)
                 return;
 
             _yaw += delta.x * lookSensitivity;
@@ -382,7 +413,7 @@ namespace SnowGlobe
                 return 0.4f;
             for (int i = 0; i < _blockers.Count; i++)
             {
-                Vector3 closest = _blockers[i].ClosestPoint(point);
+                Vector3 closest = _blockers[i].ClosestPointXZ(point);
                 Vector3 delta = point - closest;
                 delta.y = 0f;
                 nearest = Mathf.Min(nearest, delta.magnitude);
@@ -409,9 +440,9 @@ namespace SnowGlobe
         {
             Vector3 origin = new Vector3(x, GlobeCenter().y + globeRadius + 0.4f, z);
             RaycastHit[] hits = Physics.RaycastAll(origin, Vector3.down, globeRadius * 3f);
-            float bestSnow = float.NegativeInfinity;
+            float bestWalkable = float.NegativeInfinity;
             float bestAny = float.NegativeInfinity;
-            bool foundSnow = false;
+            bool foundWalkable = false;
             bool foundAny = false;
             for (int i = 0; i < hits.Length; i++)
             {
@@ -421,17 +452,20 @@ namespace SnowGlobe
                     foundAny = true;
                 }
 
-                if (_snow != null && hits[i].collider.transform != _snow && !hits[i].collider.transform.IsChildOf(_snow))
+                Transform hitTr = hits[i].collider.transform;
+                bool isSnow = _snow != null && (hitTr == _snow || hitTr.IsChildOf(_snow));
+                bool isStreet = _streets != null && (hitTr == _streets || hitTr.IsChildOf(_streets));
+                if (!isSnow && !isStreet)
                     continue;
-                if (hits[i].point.y > bestSnow)
+                if (hits[i].point.y > bestWalkable)
                 {
-                    bestSnow = hits[i].point.y;
-                    foundSnow = true;
+                    bestWalkable = hits[i].point.y;
+                    foundWalkable = true;
                 }
             }
 
-            if (foundSnow)
-                return bestSnow;
+            if (foundWalkable)
+                return bestWalkable;
             if (foundAny)
                 return bestAny;
             return 1.02f;
@@ -450,27 +484,34 @@ namespace SnowGlobe
         Vector3 ResolveBlockers(Vector3 next)
         {
             Vector3 resolved = next;
-            for (int i = 0; i < _blockers.Count; i++)
+            for (int pass = 0; pass < 2; pass++)
             {
-                Bounds b = _blockers[i];
-                Vector3 closest = b.ClosestPoint(resolved);
-                Vector3 delta = resolved - closest;
-                delta.y = 0f;
-                float dist = delta.magnitude;
-                if (dist >= bodyRadius)
-                    continue;
+                for (int i = 0; i < _blockers.Count; i++)
+                {
+                    ObbBlocker b = _blockers[i];
+                    Vector3 closest = b.ClosestPointXZ(resolved);
+                    Vector3 delta = resolved - closest;
+                    delta.y = 0f;
+                    float dist = delta.magnitude;
+                    if (dist >= bodyRadius)
+                        continue;
 
-                if (dist < 0.0001f)
-                {
-                    Vector3 away = resolved - b.center;
-                    away.y = 0f;
-                    if (away.sqrMagnitude < 0.0001f)
-                        away = Vector3.right;
-                    resolved = new Vector3(b.center.x, resolved.y, b.center.z) + away.normalized * (Mathf.Max(b.extents.x, b.extents.z) + bodyRadius);
-                }
-                else
-                {
-                    resolved += delta.normalized * (bodyRadius - dist);
+                    if (dist < 0.0001f)
+                    {
+                        Vector3 d = resolved - b.center;
+                        float lx = Vector3.Dot(d, b.right);
+                        float lz = Vector3.Dot(d, b.forward);
+                        float penX = b.halfX - Mathf.Abs(lx);
+                        float penZ = b.halfZ - Mathf.Abs(lz);
+                        if (penX < penZ)
+                            resolved += b.right * ((lx >= 0f ? 1f : -1f) * (penX + bodyRadius));
+                        else
+                            resolved += b.forward * ((lz >= 0f ? 1f : -1f) * (penZ + bodyRadius));
+                    }
+                    else
+                    {
+                        resolved += delta.normalized * (bodyRadius - dist);
+                    }
                 }
             }
             return resolved;
@@ -479,35 +520,78 @@ namespace SnowGlobe
         void CaptureBlockers()
         {
             _blockers.Clear();
-            AddBlocker("David and Dori Retreat", 0.05f);
-            AddBlocker("Robert Residence", 0.05f);
-            AddBlocker("Sharon Hawaiian Residence", 0.05f);
-            AddBlocker("Alan Harvey Residence", 0.05f);
-            AddBlocker("John Harvey Residence", 0.05f);
-            AddBlocker("Karen and Mike Ranch", 0.05f);
-            AddBlocker("Denise Brooks Residence", 0.05f);
-            AddBlocker("Communal Christmas Tree", 0.10f);
-            AddBlocker("Sharon Palm A", 0.04f);
-            AddBlocker("Sharon Palm B", 0.04f);
-            AddBlocker("Sharon Tropical Tree", 0.04f);
-            AddBlocker("Denise Palm A", 0.04f);
-            AddBlocker("Denise Palm B", 0.04f);
-            AddBlocker("Park Snowman Papa", 0.028f);
-            AddBlocker("Park Snowman Mama", 0.026f);
-            AddBlocker("Park Snowman Kid", 0.022f);
-            AddBlocker("Park Snowman Gazebo", 0.024f);
-            AddBlocker("Snowman Denise", 0.024f);
-            AddBlocker("Snowman Robert", 0.024f);
-            AddBlocker("Snowman David", 0.024f);
-            AddBlocker("Snowman Sharon", 0.024f);
-            AddBlocker("Snowman Alan", 0.024f);
-            AddBlocker("Snowman John", 0.024f);
-            AddBlocker("Snowman Maguire", 0.024f);
-            AddBlocker("Park Gazebo", 0.06f);
-            AddBlocker("Park Cane S", 0.02f);
-            AddBlocker("Park Cane N", 0.02f);
-            AddBlocker("Park Cane W", 0.02f);
-            AddBlocker("Park Cane E", 0.02f);
+            // Oriented house wall footprints: block solid building walls while keeping front porch steps and stoops open.
+            AddHomeBlocker("David and Dori Retreat", new Vector3(0f, 0f, 0.002f), new Vector2(0.118f, 0.078f));
+            AddHomeBlocker("Robert Residence", new Vector3(0.025f, 0f, 0.006f), new Vector2(0.128f, 0.064f));
+            AddHomeBlocker("Sharon Hawaiian Residence", new Vector3(0f, 0f, 0.008f), new Vector2(0.124f, 0.086f));
+            AddHomeBlocker("Alan Harvey Residence", new Vector3(0f, 0f, 0.004f), new Vector2(0.092f, 0.068f));
+            AddHomeBlocker("John Harvey Residence", new Vector3(0.020f, 0f, 0.004f), new Vector2(0.118f, 0.072f));
+            AddHomeBlocker("Karen and Mike Ranch", new Vector3(0f, 0f, 0.004f), new Vector2(0.146f, 0.068f));
+            AddHomeBlocker("Denise Brooks Residence", new Vector3(0.014f, 0f, 0.014f), new Vector2(0.132f, 0.062f));
+            AddHomeBlocker("Denise Patio", new Vector3(0f, 0f, 0.128f), new Vector2(0.084f, 0.048f));
+            AddHomeBlocker("Live Laugh Love Post", Vector3.zero, new Vector2(0.036f, 0.008f));
+            AddFixedBlocker("Communal Christmas Tree", 0.14f, 0.14f);
+            AddBlocker("Sharon Palm A", 0.012f);
+            AddBlocker("Sharon Palm B", 0.012f);
+            AddBlocker("Sharon Tropical Tree", 0.012f);
+            AddBlocker("Denise Palm A", 0.012f);
+            AddBlocker("Denise Palm B", 0.012f);
+            AddBlocker("Park Snowman Papa", 0.010f);
+            AddBlocker("Park Snowman Mama", 0.010f);
+            AddBlocker("Park Snowman Kid", 0.010f);
+            AddBlocker("Park Snowman Gazebo", 0.010f);
+            AddBlocker("Snowman Denise", 0.010f);
+            AddBlocker("Snowman Robert", 0.010f);
+            AddBlocker("Snowman David", 0.010f);
+            AddBlocker("Snowman Sharon", 0.010f);
+            AddBlocker("Snowman Alan", 0.010f);
+            AddBlocker("Snowman John", 0.010f);
+            AddBlocker("Snowman Maguire", 0.010f);
+            AddFixedBlocker("Park Gazebo", 0.024f, 0.024f);
+            AddBlocker("Park Cane S", 0.006f);
+            AddBlocker("Park Cane N", 0.006f);
+            AddBlocker("Park Cane W", 0.006f);
+            AddBlocker("Park Cane E", 0.006f);
+        }
+
+        void AddFixedBlocker(string name, float halfX, float halfZ)
+        {
+            GameObject go = GameObject.Find(name);
+            if (go == null)
+                return;
+            _blockers.Add(new ObbBlocker
+            {
+                name = name,
+                center = go.transform.position,
+                right = Vector3.right,
+                forward = Vector3.forward,
+                halfX = halfX,
+                halfZ = halfZ
+            });
+        }
+
+        void AddHomeBlocker(string name, Vector3 localCenter, Vector2 localHalfXZ)
+        {
+            GameObject go = GameObject.Find(name);
+            if (go == null)
+                return;
+
+            Transform t = go.transform;
+            Vector3 right = t.right; right.y = 0f;
+            if (right.sqrMagnitude < 0.0001f) right = Vector3.right; else right.Normalize();
+            Vector3 forward = t.forward; forward.y = 0f;
+            if (forward.sqrMagnitude < 0.0001f) forward = Vector3.forward; else forward.Normalize();
+
+            Vector3 scale = t.lossyScale;
+            _blockers.Add(new ObbBlocker
+            {
+                name = name,
+                center = t.TransformPoint(localCenter),
+                right = right,
+                forward = forward,
+                halfX = localHalfXZ.x * Mathf.Abs(scale.x) + 0.008f,
+                halfZ = localHalfXZ.y * Mathf.Abs(scale.z) + 0.008f
+            });
         }
 
         void AddBlocker(string name, float pad)
@@ -524,10 +608,92 @@ namespace SnowGlobe
             for (int i = 1; i < renderers.Length; i++)
                 bounds.Encapsulate(renderers[i].bounds);
 
-            bounds.Expand(new Vector3(pad, 0f, pad));
-            if (bounds.size.x < 0.04f || bounds.size.z < 0.04f)
+            if (bounds.size.x < 0.02f && bounds.size.z < 0.02f)
                 return;
-            _blockers.Add(bounds);
+
+            _blockers.Add(new ObbBlocker
+            {
+                name = name,
+                center = bounds.center,
+                right = Vector3.right,
+                forward = Vector3.forward,
+                halfX = bounds.extents.x + pad,
+                halfZ = bounds.extents.z + pad
+            });
+        }
+
+        // Public helpers used by automated Play Mode traversal verification (drive exact runtime movement & blockers).
+        public Vector3 WalkPosition => _walkPos;
+        public bool IsWalkMode => _mode == Mode.Walk;
+
+        public void EnterWalkImmediate(Vector3 startPos, Vector3 lookAt)
+        {
+            CacheScene();
+            CaptureGlass();
+            CaptureBlockers();
+            if (_orbit != null)
+                _orbit.ControlsActive = false;
+            ApplyGlass(0f);
+            _camera.fieldOfView = walkFov;
+            _camera.nearClipPlane = walkNearClip;
+            _walkPos = startPos;
+            KeepInsideGlobe();
+            SnapToSnow();
+            Vector3 flat = lookAt - _walkPos;
+            flat.y = 0f;
+            _yaw = flat.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(flat.normalized, Vector3.up).eulerAngles.y : 0f;
+            _pitch = -6f;
+            _mode = Mode.Walk;
+            _mouseLook = false;
+            ApplyWalkPose();
+        }
+
+        public bool StepWalkToward(Vector3 worldTarget, float stepDist, out string hitBlocker, out bool hitPathCollider)
+        {
+            hitBlocker = null;
+            Vector3 delta = worldTarget - _walkPos;
+            delta.y = 0f;
+            float dist = delta.magnitude;
+            if (dist < 0.001f)
+            {
+                hitPathCollider = RaycastOnStreet(_walkPos.x, _walkPos.z);
+                return true;
+            }
+
+            Vector3 dir = delta / dist;
+            _yaw = Quaternion.LookRotation(dir, Vector3.up).eulerAngles.y;
+            float move = Mathf.Min(stepDist, dist);
+            Vector3 wish = _walkPos + dir * move;
+            Vector3 resolved = ResolveBlockers(wish);
+            if (Vector3.Distance(new Vector3(wish.x, 0f, wish.z), new Vector3(resolved.x, 0f, resolved.z)) > 0.004f)
+            {
+                float nearest = float.MaxValue;
+                for (int i = 0; i < _blockers.Count; i++)
+                {
+                    float d = Vector3.Distance(new Vector3(wish.x, 0f, wish.z), new Vector3(_blockers[i].ClosestPointXZ(wish).x, 0f, _blockers[i].ClosestPointXZ(wish).z));
+                    if (d < nearest) { nearest = d; hitBlocker = _blockers[i].name; }
+                }
+            }
+            _walkPos = resolved;
+            KeepInsideGlobe();
+            SnapToSnow();
+            ApplyWalkPose();
+            hitPathCollider = RaycastOnStreet(_walkPos.x, _walkPos.z);
+            return Vector3.Distance(new Vector3(_walkPos.x, 0f, _walkPos.z), new Vector3(worldTarget.x, 0f, worldTarget.z)) < 0.015f;
+        }
+
+        bool RaycastOnStreet(float x, float z)
+        {
+            if (_streets == null) return false;
+            Vector3 origin = new Vector3(x, GlobeCenter().y + globeRadius + 0.4f, z);
+            RaycastHit[] hits = Physics.RaycastAll(origin, Vector3.down, globeRadius * 3f);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Transform ht = hits[i].collider.transform;
+                if (ht == _streets || ht.IsChildOf(_streets))
+                    return true;
+            }
+            return false;
         }
 
         Vector3 GlobeCenter()
@@ -625,7 +791,7 @@ namespace SnowGlobe
                 float remain = _walkHintUntil - Time.time;
                 if (remain <= 0f)
                     return;
-                text = "Walk the village";
+                text = "WASD to walk  •  Click or drag to look  •  Enter to return";
                 alpha = 0.62f * Mathf.Clamp01(remain / 1.1f);
             }
             else
@@ -709,6 +875,19 @@ namespace SnowGlobe
             return false;
         }
 
+        bool IsPrimaryButtonHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            if (Mouse.current != null && Mouse.current.leftButton.isPressed)
+                return true;
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.GetMouseButton(0))
+                return true;
+#endif
+            return false;
+        }
+
         bool IsRunning()
         {
 #if ENABLE_INPUT_SYSTEM
@@ -751,11 +930,11 @@ namespace SnowGlobe
         {
             Vector2 delta = Vector2.zero;
 #if ENABLE_INPUT_SYSTEM
-            if (_mouseLook && Mouse.current != null)
+            if (Mouse.current != null)
                 delta += Mouse.current.delta.ReadValue();
 #endif
 #if ENABLE_LEGACY_INPUT_MANAGER
-            if (_mouseLook && delta.sqrMagnitude < 0.0001f)
+            if (delta.sqrMagnitude < 0.0001f)
                 delta += new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 12f;
 #endif
             return delta;

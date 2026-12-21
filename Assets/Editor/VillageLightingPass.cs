@@ -63,6 +63,27 @@ namespace SnowGlobe.Editor
                     case "shrubreport":
                         ShrubReport(parts.Length > 1 ? parts[1] : "report");
                         break;
+                    case "fixmeshes":
+                        VillageMeshWindingFix.FixAllVillageMeshes();
+                        break;
+                    case "fixscene":
+                        VillageMeshWindingFix.FixSceneShrubsAndSign();
+                        break;
+                    case "fixpolish":
+                        VillageMeshWindingFix.FixPolish();
+                        break;
+                    case "auditpaths":
+                        VillagePathConnectivity.AuditPaths();
+                        break;
+                    case "repairpaths":
+                        VillagePathConnectivity.RepairPaths();
+                        break;
+                    case "verifywalk":
+                        VillagePathConnectivity.StartWalkVerify();
+                        break;
+                    case "buildwebgl":
+                        BuildWebGL();
+                        break;
                     default:
                         throw new System.Exception("Unknown command: " + raw);
                 }
@@ -211,7 +232,54 @@ namespace SnowGlobe.Editor
                 list.Add(new Shot { name = "10-patio-top-down", pos = hedge + Vector3.up * 0.95f - rear * 0.10f, look = hedge - rear * 0.05f, fov = 38f });
             }
 
+            var sign = GameObject.Find("Live Laugh Love Sign");
+            if (sign != null)
+            {
+                Vector3 sp = sign.transform.position;
+                list.Add(new Shot { name = "11-denise-sign", pos = sp + new Vector3(0.02f, 0.06f, 0.34f), look = sp + new Vector3(0f, 0.01f, 0f), fov = 40f });
+            }
+
+            var sharon = GameObject.Find("Sharon Hawaiian Residence");
+            if (sharon != null)
+            {
+                Vector3 sp = sharon.transform.position;
+                Vector3 fwd = (-sp); fwd.y = 0f; fwd.Normalize();
+                list.Add(new Shot { name = "12-sharon-front", pos = sp + fwd * 0.62f + Vector3.up * 0.24f, look = sp + Vector3.up * 0.12f, fov = 46f });
+            }
+
+            var robert = GameObject.Find("Robert Residence");
+            if (robert != null)
+            {
+                Vector3 rp = robert.transform.position;
+                Vector3 fwd = (-rp); fwd.y = 0f; fwd.Normalize();
+                list.Add(new Shot { name = "13-robert-front", pos = rp + fwd * 0.62f + Vector3.up * 0.24f, look = rp + Vector3.up * 0.12f, fov = 46f });
+            }
+
             return list;
+        }
+
+        static void BuildWebGL()
+        {
+            EnsureScene();
+            string outDir = "Builds/WebGL";
+            Directory.CreateDirectory(outDir);
+            var opts = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = outDir,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            };
+            var report = BuildPipeline.BuildPlayer(opts);
+            var sb = new StringBuilder();
+            sb.AppendLine($"result={report.summary.result}");
+            sb.AppendLine($"errors={report.summary.totalErrors} warnings={report.summary.totalWarnings}");
+            sb.AppendLine($"totalSize={report.summary.totalSize} totalTime={report.summary.totalTime}");
+            sb.AppendLine($"outputPath={report.summary.outputPath}");
+            Directory.CreateDirectory("Logs");
+            File.WriteAllText("Logs/webgl-build-report.txt", sb.ToString());
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                throw new System.Exception("WebGL build failed: " + report.summary.result + " errors=" + report.summary.totalErrors);
         }
 
         static void ShrubReport(string label)
