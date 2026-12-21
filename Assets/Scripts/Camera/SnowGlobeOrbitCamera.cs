@@ -152,21 +152,6 @@ namespace SnowGlobe
         {
             float zoomDelta = 0f;
 
-#if ENABLE_LEGACY_INPUT_MANAGER
-            zoomDelta += Input.mouseScrollDelta.y;
-            if (Input.touchCount == 2)
-            {
-                UnityEngine.Touch a = Input.GetTouch(0);
-                UnityEngine.Touch b = Input.GetTouch(1);
-                Vector2 prevA = a.position - a.deltaPosition;
-                Vector2 prevB = b.position - b.deltaPosition;
-                float prev = Vector2.Distance(prevA, prevB);
-                float current = Vector2.Distance(a.position, b.position);
-                zoomDelta += (current - prev) * 0.02f;
-                _dragging = false;
-            }
-#endif
-
 #if ENABLE_INPUT_SYSTEM
             if (Mouse.current != null)
                 zoomDelta += Mouse.current.scroll.ReadValue().y * 0.01f;
@@ -183,6 +168,24 @@ namespace SnowGlobe
                     Vector2 d1 = t1.delta.ReadValue();
                     float prev = Vector2.Distance(p0 - d0, p1 - d1);
                     float current = Vector2.Distance(p0, p1);
+                    zoomDelta += (current - prev) * 0.02f;
+                    _dragging = false;
+                }
+            }
+#endif
+
+#if ENABLE_LEGACY_INPUT_MANAGER
+            if (Mathf.Abs(zoomDelta) < 0.0001f)
+            {
+                zoomDelta += Input.mouseScrollDelta.y;
+                if (Input.touchCount == 2)
+                {
+                    UnityEngine.Touch a = Input.GetTouch(0);
+                    UnityEngine.Touch b = Input.GetTouch(1);
+                    Vector2 prevA = a.position - a.deltaPosition;
+                    Vector2 prevB = b.position - b.deltaPosition;
+                    float prev = Vector2.Distance(prevA, prevB);
+                    float current = Vector2.Distance(a.position, b.position);
                     zoomDelta += (current - prev) * 0.02f;
                     _dragging = false;
                 }
