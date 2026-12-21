@@ -63,8 +63,8 @@ namespace SnowGlobe.Editor
                 return;
 
             var b = new VillageMeshBaker();
-            FasciaLoop(b, p.WhiteTrim, w + 0.024f, d + 0.024f, wallTop - 0.006f, 0.014f, 0.009f);
-            SoffitLoop(b, p.Cedar, w + 0.024f, d + 0.024f, wallTop - 0.010f, 0.014f);
+            FasciaLoop(b, p.DarkTimber, w + 0.024f, d + 0.024f, wallTop - 0.006f, 0.014f, 0.009f);
+            SoffitLoop(b, p.DarkTimber, w + 0.024f, d + 0.024f, wallTop - 0.010f, 0.014f);
             b.Box(p.DarkTimber, new Vector3(0f, wallTop + rise, 0f), new Vector3(0.012f, 0.010f, d + 0.030f));
             WindowSill(b, p.WhiteTrim, new Vector3(0.000f, 0.040f, -d * 0.5f - 0.006f), 0.028f);
             b.Box(p.Stone, new Vector3(0f, 0.005f, 0f), new Vector3(w + 0.030f, 0.008f, d + 0.030f));
@@ -145,8 +145,8 @@ namespace SnowGlobe.Editor
             var light = go.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = new Color(1f, 0.80f, 0.50f);
-            light.intensity = intensity + 0.35f;
-            light.range = Mathf.Max(range, 0.22f);
+            light.intensity = Mathf.Clamp(intensity * 0.52f, 0.42f, 0.62f);
+            light.range = Mathf.Clamp(range, 0.10f, 0.16f);
             light.shadows = LightShadows.None;
         }
     }

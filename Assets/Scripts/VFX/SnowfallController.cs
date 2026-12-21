@@ -62,7 +62,7 @@ namespace SnowGlobe
 
             var renderer = _particles.GetComponent<ParticleSystemRenderer>();
             if (renderer != null)
-                renderer.maxParticleSize = 0.035f;
+                renderer.maxParticleSize = 0.016f;
 
             ApplySwirl(0f);
         }

@@ -105,11 +105,11 @@ namespace SnowGlobe.Editor
                 Slate = Lit("VillageSlate", new Color(0.22f, 0.24f, 0.26f), 0.12f, 0.34f),
                 Steel = Lit("VillageSteel", new Color(0.62f, 0.66f, 0.70f), 0.85f, 0.78f),
                 GlassPane = Lit("VillageGlassPane", new Color(0.42f, 0.58f, 0.70f), 0.15f, 0.92f),
-                WarmWindow = Emissive("VillageWarmWindow", new Color(1f, 0.78f, 0.42f), new Color(3.4f, 2.0f, 0.75f)),
-                CoolWindow = Emissive("VillageCoolWindow", new Color(0.72f, 0.88f, 1f), new Color(0.9f, 1.5f, 2.6f)),
-                TropicWindow = Emissive("VillageTropicWindow", new Color(1f, 0.86f, 0.52f), new Color(3.0f, 2.0f, 0.8f)),
-                HarveyWindow = Emissive("VillageHarveyWindow", new Color(1f, 0.74f, 0.38f), new Color(3.2f, 1.8f, 0.6f)),
-                RanchWindow = Emissive("VillageRanchWindow", new Color(1f, 0.72f, 0.36f), new Color(3.1f, 1.7f, 0.55f)),
+                WarmWindow = Emissive("VillageWarmWindow", new Color(1f, 0.78f, 0.42f), new Color(2.05f, 1.18f, 0.42f)),
+                CoolWindow = Emissive("VillageCoolWindow", new Color(0.72f, 0.88f, 1f), new Color(0.55f, 0.95f, 1.55f)),
+                TropicWindow = Emissive("VillageTropicWindow", new Color(1f, 0.86f, 0.52f), new Color(1.85f, 1.15f, 0.42f)),
+                HarveyWindow = Emissive("VillageHarveyWindow", new Color(1f, 0.74f, 0.38f), new Color(1.95f, 1.08f, 0.36f)),
+                RanchWindow = Emissive("VillageRanchWindow", new Color(1f, 0.72f, 0.36f), new Color(1.90f, 1.04f, 0.34f)),
                 WhiteTrim = Lit("VillageWhiteTrim", new Color(0.94f, 0.93f, 0.90f), 0.04f, 0.42f),
                 BurntOrange = Lit("VillageBurntOrange", new Color(0.86f, 0.36f, 0.08f), 0.05f, 0.42f),
                 UtGold = Lit("VillageUtGold", new Color(0.86f, 0.68f, 0.22f), 0.55f, 0.70f),
@@ -142,10 +142,10 @@ namespace SnowGlobe.Editor
                 SignBrooks = UnlitSign("SignBrooks", SignTexture("BROOKS", new Color(0.18f, 0.14f, 0.10f), new Color(0.86f, 0.72f, 0.36f))),
                 SignHarvey = UnlitSign("SignHarvey", SignTexture("HARVEY", new Color(0.42f, 0.16f, 0.05f), new Color(0.96f, 0.90f, 0.78f))),
                 SignMaguire = UnlitSign("SignMaguire", SignTexture("MAGUIRE", new Color(0.22f, 0.12f, 0.06f), new Color(0.90f, 0.78f, 0.42f))),
-                SignUncle = UnlitSign("SignUncle", SignTexture("UNCLE DAVID", new Color(0.32f, 0.06f, 0.10f), new Color(0.94f, 0.92f, 0.88f))),
+                SignUncle = UnlitSign("SignUncle", SignTexture("DAVE & DORI", new Color(0.16f, 0.12f, 0.08f), new Color(0.90f, 0.76f, 0.40f))),
                 FlagTexas = UnlitSign("FlagTexas", TexasFlagTexture()),
                 Shrub = Lit("VillageShrub", new Color(0.08f, 0.22f, 0.10f), 0.02f, 0.24f),
-                Lantern = Emissive("VillageLantern", new Color(1f, 0.82f, 0.46f), new Color(3.6f, 2.1f, 0.7f)),
+                Lantern = Emissive("VillageLantern", new Color(1f, 0.82f, 0.46f), new Color(1.7f, 1.05f, 0.38f)),
                 Driveway = Lit("VillageDriveway", new Color(0.28f, 0.29f, 0.31f), 0.08f, 0.28f),
                 RoofMetal = Lit("VillageRoofMetal", new Color(0.38f, 0.22f, 0.14f), 0.55f, 0.48f),
                 Mortar = Lit("VillageMortar", new Color(0.42f, 0.40f, 0.36f), 0.04f, 0.22f),
@@ -165,6 +165,19 @@ namespace SnowGlobe.Editor
         public static Texture2D CreateSignTexture(string text, Color plate, Color ink)
         {
             return SignTexture(text, plate, ink);
+        }
+
+        public static Mesh SignQuad(bool mirrored)
+        {
+            string asset = mirrored ? "VillageQuadBack" : "VillageQuad";
+            Mesh quad = AssetDatabase.LoadAssetAtPath<Mesh>($"Assets/Meshes/Village/{asset}.asset");
+            if (quad != null)
+                return quad;
+
+            quad = mirrored
+                ? SnowGlobeAssetFactory.CreateQuadMirrored(asset)
+                : SnowGlobeAssetFactory.CreateQuad(asset);
+            return SaveVillageMesh(quad, asset);
         }
 
         public static Mesh SaveVillageMesh(Mesh mesh, string name)
@@ -215,8 +228,9 @@ namespace SnowGlobe.Editor
             var mat = new Material(shader) { name = name };
             mat.SetColor("_BaseColor", Color.white);
             mat.SetTexture("_BaseMap", tex);
-            mat.SetFloat("_Cull", 0f);
-            mat.doubleSidedGI = true;
+            bool doubleSided = name == "FlagTexas";
+            mat.SetFloat("_Cull", doubleSided ? 0f : 2f);
+            mat.doubleSidedGI = doubleSided;
             return SaveMat(mat, name);
         }
 
@@ -394,20 +408,20 @@ namespace SnowGlobe.Editor
 
         public static Texture2D BrickPathTexture()
         {
-            const int size = 512;
+            const int size = 1024;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
             for (int y = 0; y < size; y++)
             {
                 for (int x = 0; x < size; x++)
                 {
-                    int row = y / 28;
-                    int col = (x + (row % 2) * 22) / 44;
-                    int lx = (x + (row % 2) * 22) % 44;
-                    int ly = y % 28;
+                    int row = y / 36;
+                    int col = (x + (row % 2) * 28) / 56;
+                    int lx = (x + (row % 2) * 28) % 56;
+                    int ly = y % 36;
                     float n = Mathf.PerlinNoise(x * 0.045f, y * 0.045f);
                     float n2 = Mathf.PerlinNoise(x * 0.13f + 3.1f, y * 0.11f);
-                    Color brick = Color.Lerp(new Color(0.46f, 0.26f, 0.18f), new Color(0.62f, 0.38f, 0.26f), n);
-                    brick = Color.Lerp(brick, new Color(0.54f, 0.32f, 0.22f), ((row + col) & 1) * 0.35f);
+                    Color brick = Color.Lerp(new Color(0.38f, 0.24f, 0.18f), new Color(0.52f, 0.34f, 0.24f), n);
+                    brick = Color.Lerp(brick, new Color(0.44f, 0.28f, 0.20f), ((row + col) & 1) * 0.35f);
                     brick *= 0.90f + n2 * 0.16f;
                     Color mortar = new Color(0.62f, 0.58f, 0.52f);
                     Color c = (lx < 3 || ly < 3) ? mortar : brick;
@@ -425,7 +439,7 @@ namespace SnowGlobe.Editor
             importer.mipmapEnabled = true;
             importer.wrapMode = TextureWrapMode.Repeat;
             importer.filterMode = FilterMode.Bilinear;
-            importer.maxTextureSize = 512;
+            importer.maxTextureSize = 1024;
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
             importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);

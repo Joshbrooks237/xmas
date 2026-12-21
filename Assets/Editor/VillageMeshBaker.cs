@@ -58,6 +58,16 @@ namespace SnowGlobe.Editor
             Draft(mat).AddGableRoof(width, depth, wallTop, rise, overhang);
         }
 
+        public void GableWall(Material mat, float width, float wallTop, float rise, float z, bool front)
+        {
+            Draft(mat).AddGableWall(width, wallTop, rise, z, front);
+        }
+
+        public void GableSnow(Material mat, float width, float depth, float wallTop, float rise, float overhang)
+        {
+            Draft(mat).AddGableSnow(width, depth, wallTop, rise, overhang);
+        }
+
         public void Hip(Material mat, float width, float depth, float wallTop, float rise, float overhang)
         {
             Draft(mat).AddHipRoof(width, depth, wallTop, rise, overhang);
@@ -95,7 +105,12 @@ namespace SnowGlobe.Editor
 
         public void Torus(Material mat, Vector3 center, float radius, float tube, Vector3 axis)
         {
-            Draft(mat).AddTorus(center, radius, tube, 12, 6, axis);
+            Torus(mat, center, radius, tube, axis, 12, 6);
+        }
+
+        public void Torus(Material mat, Vector3 center, float radius, float tube, Vector3 axis, int segs, int tubeSegs)
+        {
+            Draft(mat).AddTorus(center, radius, tube, segs, tubeSegs, axis);
         }
 
         public void Frond(Material mat, Vector3 origin, float length, float width, float droop, Quaternion rotation)

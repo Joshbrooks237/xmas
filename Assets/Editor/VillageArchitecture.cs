@@ -18,6 +18,8 @@ namespace SnowGlobe.Editor
             ReplacePrefabContents("Assets/Prefabs/Village/HarveyAlan.prefab", BuildHarvey(true));
             ReplacePrefabContents("Assets/Prefabs/Village/HarveyJohn.prefab", BuildHarvey(false));
             ReplacePrefabContents("Assets/Prefabs/Village/MaguireRanch.prefab", BuildMaguire());
+            ReplacePrefabContents("Assets/Prefabs/Village/HarveySign.prefab", BuildSign("HARVEY Sign", P.SignHarvey, P.BurntOrange));
+            ReplacePrefabContents("Assets/Prefabs/Village/BrooksCrest.prefab", BuildBrooksCrest());
             AssetDatabase.SaveAssets();
         }
 
@@ -86,10 +88,17 @@ namespace SnowGlobe.Editor
             Siding(b, P.Timber, 0.176f, 0.126f, 0.081f, 0.058f, false);
 
             b.Gable(P.Shingle, 0.206f, 0.156f, 0.139f, 0.074f, 0.014f);
-            b.Gable(P.Snow, 0.150f, 0.112f, 0.168f, 0.040f, 0.006f);
-            b.Box(P.DarkTimber, new Vector3(0f, 0.214f, 0f), new Vector3(0.012f, 0.010f, 0.150f));
+            b.GableWall(P.Timber, 0.176f, 0.139f, 0.070f, -0.063f, true);
+            b.GableWall(P.Timber, 0.176f, 0.139f, 0.070f, 0.063f, false);
+            b.Box(P.DarkTimber, new Vector3(0f, 0.136f, -0.080f), new Vector3(0.208f, 0.006f, 0.008f));
+            b.Box(P.DarkTimber, new Vector3(0f, 0.136f, 0.080f), new Vector3(0.208f, 0.006f, 0.008f));
+            BargeBoards(b, P.DarkTimber, 0.206f, 0.156f, 0.139f, 0.074f, 0.014f);
+            b.GableSnow(P.Snow, 0.188f, 0.136f, 0.142f, 0.066f, 0.008f);
+            b.Box(P.Snow, new Vector3(0f, 0.210f, 0f), new Vector3(0.014f, 0.004f, 0.128f));
+            b.Box(P.DarkTimber, new Vector3(0f, 0.214f, 0f), new Vector3(0.010f, 0.008f, 0.150f));
             b.Box(P.Timber, new Vector3(0f, 0.168f, -0.078f), new Vector3(0.046f, 0.028f, 0.036f));
             b.Gable(P.Shingle, 0.052f, 0.040f, 0.182f, 0.022f, 0.006f);
+            b.GableWall(P.Timber, 0.046f, 0.182f, 0.020f, -0.096f, true);
             Window(b, new Vector3(0f, 0.168f, -0.096f), 0.018f, 0.016f, P.WarmWindow, P.Timber, 0f);
 
             Chimney(b, new Vector3(0.058f, 0.139f, 0.018f), 0.078f, P.Stone);
@@ -190,12 +199,21 @@ namespace SnowGlobe.Editor
                 Siding(b, P.Cedar, 0.078f, 0.078f, 0.014f, 0.072f, false, new Vector3(0.102f, 0f, 0.022f));
                 b.Box(P.Cedar, new Vector3(0f, 0.128f, -0.028f), new Vector3(0.050f, 0.030f, 0.040f));
                 b.Gable(P.Shingle, 0.056f, 0.046f, 0.143f, 0.026f, 0.006f);
+                b.GableWall(P.Cedar, 0.050f, 0.143f, 0.024f, -0.050f, true);
                 Window(b, new Vector3(0f, 0.128f, -0.050f), 0.018f, 0.016f, P.HarveyWindow, P.WhiteTrim, 0f);
                 b.Gable(P.Shingle, 0.086f, 0.086f, 0.086f, 0.032f, 0.008f);
+                b.GableWall(P.Cedar, 0.078f, 0.086f, 0.030f, -0.017f, true);
             }
 
             b.Gable(P.Shingle, w + 0.024f, d + 0.024f, wallTop, rise, 0.012f);
-            b.Gable(P.Snow, w * 0.70f, d * 0.70f, wallTop + rise * 0.40f, rise * 0.50f, 0.004f);
+            b.GableWall(P.Cedar, w, wallTop, rise - 0.004f, -d * 0.5f, true);
+            b.GableWall(P.Cedar, w, wallTop, rise - 0.004f, d * 0.5f, false);
+            b.Box(P.DarkTimber, new Vector3(0f, wallTop - 0.002f, -d * 0.5f - 0.012f), new Vector3(w + 0.026f, 0.006f, 0.008f));
+            b.Box(P.DarkTimber, new Vector3(0f, wallTop - 0.002f, d * 0.5f + 0.012f), new Vector3(w + 0.026f, 0.006f, 0.008f));
+            BargeBoards(b, P.DarkTimber, w + 0.024f, d + 0.024f, wallTop, rise, 0.012f);
+            b.GableSnow(P.Snow, w + 0.006f, d + 0.004f, wallTop + 0.002f, rise * 0.92f, 0.006f);
+            b.Box(P.Snow, new Vector3(0f, wallTop + rise * 0.92f + 0.004f, 0f), new Vector3(0.012f, 0.0035f, d * 0.78f));
+            b.Box(P.Snow, new Vector3(0f, wallTop + 0.005f, -d * 0.5f - 0.014f), new Vector3(w * 0.88f, 0.0028f, 0.008f));
             Chimney(b, new Vector3(alan ? -0.050f : 0.056f, wallTop, 0.018f), 0.056f, P.Stone);
 
             float doorX = alan ? -0.022f : 0.022f;
@@ -249,7 +267,14 @@ namespace SnowGlobe.Editor
             CornerQuoins(b, 0.266f, 0.126f, 0.018f, 0.034f);
 
             b.Shed(P.RoofMetal, 0.286f, 0.156f, 0.094f, 0.030f, 0.014f);
-            b.Box(P.Snow, new Vector3(0f, 0.118f, 0.010f), new Vector3(0.200f, 0.006f, 0.090f));
+            b.Shed(P.DarkTimber, 0.278f, 0.148f, 0.086f, 0.028f, 0.010f);
+            b.Box(P.DarkTimber, new Vector3(0f, 0.090f, -0.082f), new Vector3(0.292f, 0.010f, 0.010f));
+            b.Box(P.DarkTimber, new Vector3(0f, 0.122f, 0.082f), new Vector3(0.292f, 0.010f, 0.010f));
+            b.Box(P.DarkTimber, new Vector3(-0.150f, 0.106f, 0.000f), new Vector3(0.010f, 0.028f, 0.168f));
+            b.Box(P.DarkTimber, new Vector3(0.150f, 0.106f, 0.000f), new Vector3(0.010f, 0.028f, 0.168f));
+            b.Box(P.Timber, new Vector3(-0.131f, 0.108f, 0.000f), new Vector3(0.006f, 0.026f, 0.122f));
+            b.Box(P.Timber, new Vector3(0.131f, 0.108f, 0.000f), new Vector3(0.006f, 0.026f, 0.122f));
+            b.Shed(P.Snow, 0.248f, 0.122f, 0.100f, 0.022f, 0.004f);
             Chimney(b, new Vector3(-0.092f, 0.094f, 0.012f), 0.062f, P.Stone);
 
             Door(b, new Vector3(-0.040f, 0.018f, -0.063f), 0.028f, 0.046f, P.DarkTimber);
@@ -414,9 +439,17 @@ namespace SnowGlobe.Editor
             var plaque = new GameObject("BROOKS Plaque");
             plaque.transform.SetParent(root.transform, false);
             plaque.transform.localPosition = new Vector3(0f, 0.056f, -0.018f);
+            plaque.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             plaque.transform.localScale = new Vector3(0.092f, 0.028f, 1f);
             plaque.AddComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Meshes/Village/VillageQuad.asset");
             plaque.AddComponent<MeshRenderer>().sharedMaterial = P.SignBrooks;
+            var plaqueBack = new GameObject("BROOKS Plaque Back");
+            plaqueBack.transform.SetParent(root.transform, false);
+            plaqueBack.transform.localPosition = new Vector3(0f, 0.056f, 0.018f);
+            plaqueBack.transform.localRotation = Quaternion.identity;
+            plaqueBack.transform.localScale = new Vector3(0.092f, 0.028f, 1f);
+            plaqueBack.AddComponent<MeshFilter>().sharedMesh = VillageLook.SignQuad(false);
+            plaqueBack.AddComponent<MeshRenderer>().sharedMaterial = P.SignBrooks;
             return root;
         }
 
@@ -431,9 +464,17 @@ namespace SnowGlobe.Editor
             var board = new GameObject("Board");
             board.transform.SetParent(root.transform, false);
             board.transform.localPosition = new Vector3(0f, 0.056f, -0.005f);
+            board.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             board.transform.localScale = new Vector3(0.082f, 0.024f, 1f);
             board.AddComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Meshes/Village/VillageQuad.asset");
             board.AddComponent<MeshRenderer>().sharedMaterial = sign;
+            var back = new GameObject("Board Back");
+            back.transform.SetParent(root.transform, false);
+            back.transform.localPosition = new Vector3(0f, 0.056f, 0.005f);
+            back.transform.localRotation = Quaternion.identity;
+            back.transform.localScale = new Vector3(0.082f, 0.024f, 1f);
+            back.AddComponent<MeshFilter>().sharedMesh = VillageLook.SignQuad(false);
+            back.AddComponent<MeshRenderer>().sharedMaterial = sign;
             return root;
         }
 
@@ -644,15 +685,33 @@ namespace SnowGlobe.Editor
             b.Box(mat, pos + new Vector3(w * 0.5f + 0.008f, 0f, 0f), new Vector3(0.010f, h + 0.004f, 0.004f));
         }
 
+        static void BargeBoards(VillageMeshBaker b, Material mat, float width, float depth, float wallTop, float rise, float overhang)
+        {
+            float hw = width * 0.5f + overhang;
+            float hd = depth * 0.5f + overhang;
+            float len = Mathf.Sqrt(hw * hw + rise * rise);
+            float pitch = Mathf.Atan2(rise, hw) * Mathf.Rad2Deg;
+            Quaternion left = Quaternion.Euler(0f, 0f, pitch);
+            Quaternion right = Quaternion.Euler(0f, 0f, -pitch);
+            b.OrientedBox(mat, new Vector3(-hw * 0.5f, wallTop + rise * 0.5f, -hd), new Vector3(len, 0.006f, 0.007f), left);
+            b.OrientedBox(mat, new Vector3(hw * 0.5f, wallTop + rise * 0.5f, -hd), new Vector3(len, 0.006f, 0.007f), right);
+            b.OrientedBox(mat, new Vector3(-hw * 0.5f, wallTop + rise * 0.5f, hd), new Vector3(len, 0.006f, 0.007f), left);
+            b.OrientedBox(mat, new Vector3(hw * 0.5f, wallTop + rise * 0.5f, hd), new Vector3(len, 0.006f, 0.007f), right);
+        }
+
         static void Porch(VillageMeshBaker b, float w, float depth, float y, Material deck, Material post, bool rail)
         {
             b.Box(deck, new Vector3(0f, y + 0.004f, -depth - 0.042f), new Vector3(w, 0.008f, depth));
-            Post(b, new Vector3(-w * 0.42f, y, -depth - 0.058f), 0.048f, post);
-            Post(b, new Vector3(w * 0.42f, y, -depth - 0.058f), 0.048f, post);
-            Post(b, new Vector3(-w * 0.14f, y, -depth - 0.058f), 0.048f, post);
-            Post(b, new Vector3(w * 0.14f, y, -depth - 0.058f), 0.048f, post);
-            b.Box(deck, new Vector3(0f, y + 0.052f, -depth - 0.042f), new Vector3(w + 0.012f, 0.006f, depth + 0.012f));
-            b.Box(P.Snow, new Vector3(0f, y + 0.057f, -depth - 0.042f), new Vector3(w * 0.70f, 0.003f, depth * 0.70f));
+            Post(b, new Vector3(-w * 0.42f, y, -depth - 0.058f), 0.052f, post);
+            Post(b, new Vector3(w * 0.42f, y, -depth - 0.058f), 0.052f, post);
+            Post(b, new Vector3(-w * 0.14f, y, -depth - 0.058f), 0.052f, post);
+            Post(b, new Vector3(w * 0.14f, y, -depth - 0.058f), 0.052f, post);
+            b.Box(P.DarkTimber, new Vector3(0f, y + 0.052f, -depth * 0.52f - 0.028f), new Vector3(w + 0.010f, 0.006f, depth + 0.028f));
+            b.Box(P.DarkTimber, new Vector3(0f, y + 0.048f, -depth - 0.042f - depth * 0.5f - 0.006f), new Vector3(w + 0.012f, 0.008f, 0.008f));
+            b.Box(P.DarkTimber, new Vector3(0f, y + 0.048f, -0.018f), new Vector3(w + 0.006f, 0.007f, 0.010f));
+            b.Box(P.Snow, new Vector3(-w * 0.42f, y + 0.054f, -depth - 0.058f), new Vector3(0.012f, 0.0025f, 0.012f));
+            b.Box(P.Snow, new Vector3(w * 0.42f, y + 0.054f, -depth - 0.058f), new Vector3(0.012f, 0.0025f, 0.012f));
+            b.Box(P.Snow, new Vector3(0f, y + 0.055f, -depth * 0.52f - 0.028f), new Vector3(w * 0.74f, 0.0024f, depth * 0.64f));
             if (rail)
             {
                 b.Railing(P.DarkTimber, new Vector3(-w * 0.42f, y, -depth - 0.058f), new Vector3(-0.018f, y, -depth - 0.058f), 0.022f, 0.022f);
@@ -662,7 +721,8 @@ namespace SnowGlobe.Editor
 
         static void Post(VillageMeshBaker b, Vector3 basePos, float h, Material mat)
         {
-            b.Cylinder(mat, basePos, 0.005f, h, 8);
+            b.Cylinder(P.Stone, basePos, 0.0072f, 0.008f, 14);
+            b.Cylinder(mat, basePos + new Vector3(0f, 0.006f, 0f), 0.0052f, h - 0.004f, 16);
         }
 
         static void Wreath(VillageMeshBaker b, Vector3 pos, float r)

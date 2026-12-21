@@ -323,7 +323,7 @@ namespace SnowGlobe.Editor
             var board = new GameObject("Uncle David Marker");
             board.transform.SetParent(uncle.transform, false);
             board.transform.localPosition = new Vector3(0f, 0.055f, -0.004f);
-            board.transform.localScale = new Vector3(0.07f, 0.02f, 1f);
+            board.transform.localScale = new Vector3(0.086f, 0.024f, 1f);
             board.AddComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Meshes/Village/VillageQuad.asset");
             board.AddComponent<MeshRenderer>().sharedMaterial = palette.SignUncle;
             var pennant = GameObject.CreatePrimitive(PrimitiveType.Cube);

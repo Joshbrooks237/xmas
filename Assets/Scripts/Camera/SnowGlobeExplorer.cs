@@ -349,17 +349,20 @@ namespace SnowGlobe
             if (square != null)
                 center = square.transform.position;
 
-            Vector3 best = center + new Vector3(0f, 0f, -0.52f);
+            Vector3 best = center + new Vector3(0f, 0f, -0.66f);
             float bestScore = float.NegativeInfinity;
             var loop = GameObject.Find("Neighborhood Loop");
-            float spawnRadius = loop != null ? 0.54f : 0.64f;
+            var village = GameObject.Find("Village");
+            float spawnRadius = loop != null ? 0.66f : 0.64f;
+            if (village != null && loop != null)
+                spawnRadius = 0.56f * village.transform.lossyScale.x;
             for (int i = 0; i < 16; i++)
             {
                 float angle = i * Mathf.PI * 2f / 16f;
                 Vector3 candidate = center + new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle)) * spawnRadius;
                 candidate.y = SampleSnow(candidate.x, candidate.z) + eyeHeight;
                 float clearance = Clearance(candidate);
-                float southBias = -candidate.z * 0.15f;
+                float southBias = -candidate.z * 0.22f;
                 float score = clearance + southBias;
                 if (score > bestScore)
                 {
@@ -489,6 +492,22 @@ namespace SnowGlobe
             AddBlocker("Sharon Tropical Tree", 0.04f);
             AddBlocker("Denise Palm A", 0.04f);
             AddBlocker("Denise Palm B", 0.04f);
+            AddBlocker("Park Snowman Papa", 0.028f);
+            AddBlocker("Park Snowman Mama", 0.026f);
+            AddBlocker("Park Snowman Kid", 0.022f);
+            AddBlocker("Park Snowman Gazebo", 0.024f);
+            AddBlocker("Snowman Denise", 0.024f);
+            AddBlocker("Snowman Robert", 0.024f);
+            AddBlocker("Snowman David", 0.024f);
+            AddBlocker("Snowman Sharon", 0.024f);
+            AddBlocker("Snowman Alan", 0.024f);
+            AddBlocker("Snowman John", 0.024f);
+            AddBlocker("Snowman Maguire", 0.024f);
+            AddBlocker("Park Gazebo", 0.06f);
+            AddBlocker("Park Cane S", 0.02f);
+            AddBlocker("Park Cane N", 0.02f);
+            AddBlocker("Park Cane W", 0.02f);
+            AddBlocker("Park Cane E", 0.02f);
         }
 
         void AddBlocker(string name, float pad)

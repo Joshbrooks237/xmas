@@ -28,13 +28,13 @@ namespace SnowGlobe.Editor
             Tune("Assets/Materials/Village/VillagePath.mat", 0.03f, 0.18f);
             Tune("Assets/Materials/Village/VillageStreet.mat", 0.04f, 0.18f);
             Tune("Assets/Materials/Village/VillageSidewalk.mat", 0.03f, 0.22f);
-            Tint("Assets/Materials/Village/VillageStreet.mat", new Color(0.72f, 0.74f, 0.78f));
-            Tint("Assets/Materials/Village/VillageSidewalk.mat", new Color(0.88f, 0.86f, 0.82f));
-            Tune("Assets/Materials/Snow.mat", 0.02f, 0.36f);
+            Tint("Assets/Materials/Village/VillageStreet.mat", new Color(0.58f, 0.44f, 0.36f));
+            Tint("Assets/Materials/Village/VillageSidewalk.mat", new Color(0.90f, 0.86f, 0.78f));
+            Tune("Assets/Materials/Snow.mat", 0.02f, 0.28f);
             SoftenEmission("Assets/Materials/Village/VillageWarmWindow.mat", new Color(2.15f, 1.22f, 0.42f));
             SoftenEmission("Assets/Materials/Village/VillageHarveyWindow.mat", new Color(2.05f, 1.12f, 0.38f));
             SoftenEmission("Assets/Materials/Village/VillageRanchWindow.mat", new Color(2.00f, 1.08f, 0.36f));
-            SoftenEmission("Assets/Materials/Village/VillageLantern.mat", new Color(2.4f, 1.35f, 0.46f));
+            SoftenEmission("Assets/Materials/Village/VillageLantern.mat", new Color(1.85f, 1.18f, 0.48f));
             SoftenEmission("Assets/Materials/Village/DeniseWarmWindow.mat", new Color(1.85f, 1.12f, 0.38f));
             VillageHomeDress.Apply();
         }
@@ -45,26 +45,26 @@ namespace SnowGlobe.Editor
             if (presentation != null)
             {
                 var so = new SerializedObject(presentation);
-                so.FindProperty("fogColor").colorValue = new Color(0.56f, 0.66f, 0.80f, 1f);
-                so.FindProperty("fogDensity").floatValue = 0.014f;
-                so.FindProperty("ambientSky").colorValue = new Color(0.48f, 0.58f, 0.74f);
-                so.FindProperty("ambientEquator").colorValue = new Color(0.38f, 0.42f, 0.48f);
-                so.FindProperty("ambientGround").colorValue = new Color(0.16f, 0.16f, 0.18f);
+                so.FindProperty("fogColor").colorValue = new Color(0.60f, 0.68f, 0.80f, 1f);
+                so.FindProperty("fogDensity").floatValue = 0.010f;
+                so.FindProperty("ambientSky").colorValue = new Color(0.62f, 0.70f, 0.84f);
+                so.FindProperty("ambientEquator").colorValue = new Color(0.52f, 0.50f, 0.48f);
+                so.FindProperty("ambientGround").colorValue = new Color(0.28f, 0.27f, 0.26f);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.48f, 0.58f, 0.74f);
-            RenderSettings.ambientEquatorColor = new Color(0.38f, 0.42f, 0.48f);
-            RenderSettings.ambientGroundColor = new Color(0.16f, 0.16f, 0.18f);
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.70f, 0.84f);
+            RenderSettings.ambientEquatorColor = new Color(0.52f, 0.50f, 0.48f);
+            RenderSettings.ambientGroundColor = new Color(0.28f, 0.27f, 0.26f);
 
             Light[] lights = Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
             foreach (var light in lights)
             {
                 if (light.type == LightType.Directional && light.name.Contains("Moon"))
                 {
-                    light.color = new Color(0.66f, 0.76f, 0.94f);
-                    light.intensity = 0.92f;
+                    light.color = new Color(0.74f, 0.82f, 0.96f);
+                    light.intensity = 1.12f;
                     light.shadows = LightShadows.Soft;
                 }
             }

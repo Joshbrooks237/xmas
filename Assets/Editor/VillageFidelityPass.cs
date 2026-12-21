@@ -28,15 +28,20 @@ namespace SnowGlobe.Editor
             RebuildDenise(palette);
             RebuildEvergreenAssets();
             RebuildVillageProps(palette);
+            VillageNeighborhoodBuild.RelayoutVillage();
             VillageNeighborhoodBuild.RebuildStreets();
             DressHomes(palette);
+            VillageHomeDress.Apply();
             RebuildMaguireYard(palette);
             PlaceHomeNames(palette);
+            RefreshDaveDoriMarker(palette);
             VillageNeighborhoodBuild.RestoreAndContainTrees();
             ClearHomeFronts();
             KeepTreesInsideGlobe();
             UpgradeLighting();
             UpgradeUrp();
+            VillageEnvironmentPass.Apply();
+            UpgradeMaterials();
 
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), ScenePath);
@@ -51,29 +56,33 @@ namespace SnowGlobe.Editor
             Texture2D timber = SaveOrReplaceTex("TimberFine", () => TimberAlbedo(512), () => TimberNormal(512));
             Texture2D stone = SaveOrReplaceTex("StoneFine", () => StoneAlbedo(512), () => StoneNormal(512));
 
-            BindLit("Assets/Materials/Evergreen.mat", new Color(0.46f, 0.66f, 0.40f), 0f, 0.18f, needle, 0.28f);
-            BindLit("Assets/Materials/Bark.mat", new Color(0.92f, 0.80f, 0.66f), 0.02f, 0.18f, bark, 0.36f);
-            BindLit("Assets/Materials/Village/VillageShingle.mat", new Color(0.94f, 0.84f, 0.74f), 0.04f, 0.20f, shingle, 0.28f);
-            BindLit("Assets/Materials/Village/VillageTimber.mat", new Color(1.00f, 0.92f, 0.80f), 0.03f, 0.30f, timber, 0.22f);
-            BindLit("Assets/Materials/Village/VillageCedar.mat", new Color(1.00f, 0.88f, 0.72f), 0.03f, 0.28f, timber, 0.20f);
-            BindLit("Assets/Materials/Village/VillageStone.mat", new Color(0.96f, 0.93f, 0.86f), 0.04f, 0.24f, stone, 0.24f);
-            BindLit("Assets/Materials/Village/VillageShrub.mat", new Color(0.62f, 0.80f, 0.52f), 0.02f, 0.20f, needle, 0.26f);
-            BindLit("Assets/Materials/Village/VillageDarkTimber.mat", new Color(0.50f, 0.34f, 0.20f), 0.04f, 0.26f, timber, 0.18f);
+            BindLit("Assets/Materials/Evergreen.mat", new Color(0.16f, 0.30f, 0.15f), 0f, 0.14f, needle, 0.58f);
+            BindLit("Assets/Materials/Bark.mat", new Color(0.72f, 0.56f, 0.40f), 0.02f, 0.16f, bark, 0.52f);
+            BindLit("Assets/Materials/Village/VillagePalmLeaf.mat", new Color(0.22f, 0.42f, 0.20f), 0.02f, 0.20f, needle, 0.32f);
+            BindLit("Assets/Materials/Village/VillageShrub.mat", new Color(0.26f, 0.42f, 0.22f), 0.02f, 0.14f, needle, 0.34f);
+            BindLit("Assets/Materials/Village/VillageShingle.mat", new Color(0.90f, 0.80f, 0.70f), 0.04f, 0.18f, shingle, 0.44f);
+            BindLit("Assets/Materials/Village/VillageRoofMetal.mat", new Color(0.72f, 0.52f, 0.38f), 0.42f, 0.38f, shingle, 0.28f);
+            BindLit("Assets/Materials/Village/VillageWhiteTrim.mat", new Color(0.96f, 0.95f, 0.92f), 0.03f, 0.36f, timber, 0.12f);
+            BindLit("Assets/Materials/Village/VillageTimber.mat", new Color(0.96f, 0.86f, 0.72f), 0.03f, 0.28f, timber, 0.36f);
+            BindLit("Assets/Materials/Village/VillageCedar.mat", new Color(0.96f, 0.82f, 0.64f), 0.03f, 0.26f, timber, 0.34f);
+            BindLit("Assets/Materials/Village/VillageStone.mat", new Color(0.92f, 0.88f, 0.80f), 0.04f, 0.22f, stone, 0.38f);
+            BindLit("Assets/Materials/Village/VillageDarkTimber.mat", new Color(0.46f, 0.30f, 0.18f), 0.04f, 0.24f, timber, 0.30f);
             RestoreSnowMaterial();
+            UpgradeCourtyard();
             BindLit("Assets/Materials/Village/DeniseRoof.mat", new Color(0.90f, 0.62f, 0.48f), 0.06f, 0.26f, shingle, 0.32f);
             BindLit("Assets/Materials/Village/DeniseStucco.mat", new Color(0.94f, 0.90f, 0.82f), 0.02f, 0.32f, stone, 0.16f);
             BindLit("Assets/Materials/Village/DeniseStuccoWarm.mat", new Color(0.96f, 0.88f, 0.74f), 0.02f, 0.30f, stone, 0.14f);
-            SetTiling("Assets/Materials/Evergreen.mat", 2.4f);
-            SetTiling("Assets/Materials/Bark.mat", 1.8f);
-            SetTiling("Assets/Materials/Village/VillageTimber.mat", 1.6f);
-            SetTiling("Assets/Materials/Village/VillageCedar.mat", 1.6f);
-            SetTiling("Assets/Materials/Village/VillageStone.mat", 1.4f);
-            SetTiling("Assets/Materials/Village/VillageShingle.mat", 2.2f);
+            SetTiling("Assets/Materials/Evergreen.mat", 3.2f);
+            SetTiling("Assets/Materials/Bark.mat", 2.4f);
+            SetTiling("Assets/Materials/Village/VillageTimber.mat", 2.2f);
+            SetTiling("Assets/Materials/Village/VillageCedar.mat", 2.2f);
+            SetTiling("Assets/Materials/Village/VillageStone.mat", 2.0f);
+            SetTiling("Assets/Materials/Village/VillageShingle.mat", 2.8f);
 
             Texture2D brick = VillageLook.BrickPathTexture();
-            BindLit("Assets/Materials/Village/VillageStreet.mat", new Color(0.92f, 0.78f, 0.68f), 0.03f, 0.30f, brick, 0.18f);
-            BindLit("Assets/Materials/Village/VillageSidewalk.mat", new Color(0.90f, 0.86f, 0.78f), 0.03f, 0.28f, stone, 0.16f);
-            SetTiling("Assets/Materials/Village/VillageStreet.mat", 1.8f);
+            BindLit("Assets/Materials/Village/VillageStreet.mat", new Color(0.56f, 0.42f, 0.34f), 0.03f, 0.16f, brick, 0.32f);
+            BindLit("Assets/Materials/Village/VillageSidewalk.mat", new Color(0.88f, 0.84f, 0.76f), 0.03f, 0.22f, stone, 0.24f);
+            SetTiling("Assets/Materials/Village/VillageStreet.mat", 3.1f);
             Tune("Assets/Materials/Village/VillagePath.mat", 0.03f, 0.20f);
             Tune("Assets/Materials/AntiqueGold.mat", 1f, 0.78f);
             Tune("Assets/Materials/Walnut.mat", 0.08f, 0.46f);
@@ -82,9 +91,9 @@ namespace SnowGlobe.Editor
 
         static void RebuildEvergreenAssets()
         {
-            Mesh foliageMesh = CreateFirFoliage(0.62f, 0.20f, 10, 48, false);
+            Mesh foliageMesh = CreateFirFoliage(0.66f, 0.21f, 24, 72, false);
             foliageMesh.name = "EvergreenFoliage";
-            Mesh snowMesh = CreateFirFoliage(0.62f, 0.20f, 10, 48, true);
+            Mesh snowMesh = CreateFirFoliage(0.66f, 0.21f, 24, 72, true);
             snowMesh.name = "EvergreenSnowCap";
             Mesh trunkMesh = CreateTaperedTrunk(0.028f, 0.012f, 0.22f, 20);
             trunkMesh.name = "EvergreenTrunk";
@@ -216,34 +225,37 @@ namespace SnowGlobe.Editor
             var root = new GameObject("CommunalChristmasTree");
             var foliage = new GameObject("Foliage");
             foliage.transform.SetParent(root.transform, false);
-            foliage.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateFirFoliage(0.50f, 0.175f, 11, 48, false), "CommunalFirFoliage");
+            foliage.transform.localPosition = new Vector3(0f, 0.08f, 0f);
+            foliage.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateFirFoliage(0.54f, 0.150f, 22, 64, false), "CommunalFirFoliage");
             foliage.AddComponent<MeshRenderer>().sharedMaterial = p.Evergreen;
 
             var snow = new GameObject("Snow");
             snow.transform.SetParent(root.transform, false);
-            snow.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateFirFoliage(0.50f, 0.175f, 11, 48, true), "CommunalFirSnow");
+            snow.transform.localPosition = new Vector3(0f, 0.08f, 0f);
+            snow.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateFirFoliage(0.54f, 0.150f, 22, 64, true), "CommunalFirSnow");
             snow.AddComponent<MeshRenderer>().sharedMaterial = p.Snow;
 
             var trunk = new GameObject("Trunk");
             trunk.transform.SetParent(root.transform, false);
-            trunk.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateTaperedTrunk(0.020f, 0.010f, 0.16f, 18), "CommunalFirTrunk");
+            trunk.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateTaperedTrunk(0.026f, 0.014f, 0.24f, 20), "CommunalFirTrunk");
             trunk.AddComponent<MeshRenderer>().sharedMaterial = p.Bark;
 
             var b = new VillageMeshBaker();
-            b.Star(p.OrnamentGold, new Vector3(0f, 0.512f, 0f), 0.028f, 0.012f, 0.006f);
-            for (int i = 0; i < 42; i++)
+            b.Star(p.OrnamentGold, new Vector3(0f, 0.632f, 0f), 0.030f, 0.013f, 0.006f);
+            for (int i = 0; i < 56; i++)
             {
-                float a = i / 42f * Mathf.PI * 2f + 0.18f;
-                int ring = i % 8;
-                float y = 0.078f + ring * 0.046f;
-                float r = 0.128f - ring * 0.012f;
+                float a = i / 56f * Mathf.PI * 2f + 0.18f;
+                int ring = i % 10;
+                float y = 0.166f + ring * 0.046f;
+                float r = 0.138f - ring * 0.011f;
                 Material mat = i % 3 == 0 ? p.OrnamentGold : (i % 3 == 1 ? p.OrnamentRed : p.Lantern);
                 b.Sphere(mat, new Vector3(Mathf.Cos(a) * r, y, Mathf.Sin(a) * r), 0.0076f, 16, 12);
             }
 
-            b.Torus(p.Garland, new Vector3(0f, 0.118f, 0f), 0.108f, 0.0055f, Vector3.up);
-            b.Torus(p.Garland, new Vector3(0f, 0.214f, 0f), 0.078f, 0.005f, Vector3.up);
-            b.Torus(p.Garland, new Vector3(0f, 0.312f, 0f), 0.050f, 0.0045f, Vector3.up);
+            b.Torus(p.Garland, new Vector3(0f, 0.208f, 0f), 0.118f, 0.0060f, Vector3.up);
+            b.Torus(p.Garland, new Vector3(0f, 0.316f, 0f), 0.088f, 0.0054f, Vector3.up);
+            b.Torus(p.Garland, new Vector3(0f, 0.424f, 0f), 0.058f, 0.0048f, Vector3.up);
+            b.Torus(p.Garland, new Vector3(0f, 0.532f, 0f), 0.032f, 0.0042f, Vector3.up);
             b.Apply(root, "CommunalTree");
             return root;
         }
@@ -253,12 +265,12 @@ namespace SnowGlobe.Editor
             var root = new GameObject("VillageShrub");
             var foliage = new GameObject("Foliage");
             foliage.transform.SetParent(root.transform, false);
-            foliage.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateFirFoliage(0.052f, 0.026f, 5, 28, false), "ShrubFirFoliage");
+            foliage.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateFirFoliage(0.078f, 0.042f, 16, 36, false), "ShrubFirFoliage");
             foliage.AddComponent<MeshRenderer>().sharedMaterial = p.Shrub;
 
             var snow = new GameObject("Snow");
             snow.transform.SetParent(root.transform, false);
-            snow.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateFirFoliage(0.052f, 0.026f, 5, 28, true), "ShrubFirSnow");
+            snow.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateFirFoliage(0.078f, 0.042f, 16, 36, true), "ShrubFirSnow");
             snow.AddComponent<MeshRenderer>().sharedMaterial = p.Snow;
             return root;
         }
@@ -268,12 +280,12 @@ namespace SnowGlobe.Editor
             var root = new GameObject("CowboyChristmasTree");
             var foliage = new GameObject("Foliage");
             foliage.transform.SetParent(root.transform, false);
-            foliage.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateFirFoliage(0.24f, 0.078f, 8, 36, false), "CowboyFirFoliage");
+            foliage.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateFirFoliage(0.24f, 0.078f, 12, 40, false), "CowboyFirFoliage");
             foliage.AddComponent<MeshRenderer>().sharedMaterial = p.Evergreen;
 
             var snow = new GameObject("Snow");
             snow.transform.SetParent(root.transform, false);
-            snow.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateFirFoliage(0.24f, 0.078f, 8, 36, true), "CowboyFirSnow");
+            snow.AddComponent<MeshFilter>().sharedMesh = VillageLook.SaveVillageMesh(CreateFirFoliage(0.24f, 0.078f, 12, 40, true), "CowboyFirSnow");
             snow.AddComponent<MeshRenderer>().sharedMaterial = p.Snow;
 
             var b = new VillageMeshBaker();
@@ -295,11 +307,23 @@ namespace SnowGlobe.Editor
         {
             var root = new GameObject("VillageStreetLamp");
             var b = new VillageMeshBaker();
-            b.Cylinder(p.DarkTimber, Vector3.zero, 0.0042f, 0.078f, 16);
-            b.Cylinder(p.Bronze, new Vector3(0f, 0.074f, 0f), 0.006f, 0.008f, 14);
-            b.Box(p.DarkTimber, new Vector3(0f, 0.084f, 0f), new Vector3(0.016f, 0.005f, 0.016f));
-            b.Sphere(p.Lantern, new Vector3(0f, 0.092f, 0f), 0.0085f, 16, 12);
-            b.Box(p.Snow, new Vector3(0f, 0.086f, 0f), new Vector3(0.018f, 0.003f, 0.018f));
+            b.Cylinder(p.Stone, Vector3.zero, 0.011f, 0.013f, 16);
+            b.Cylinder(p.DarkTimber, new Vector3(0f, 0.012f, 0f), 0.0040f, 0.100f, 16);
+            b.Torus(p.Garland, new Vector3(0f, 0.074f, 0f), 0.0092f, 0.0026f, Vector3.up);
+            b.Sphere(p.OrnamentRed, new Vector3(0f, 0.068f, 0.009f), 0.0022f, 10, 8);
+            b.Cylinder(p.Bronze, new Vector3(0f, 0.108f, 0f), 0.0064f, 0.008f, 14);
+            b.Cylinder(p.Bronze, new Vector3(0f, 0.116f, 0f), 0.0114f, 0.0026f, 16);
+            b.Sphere(p.Lantern, new Vector3(0f, 0.128f, 0f), 0.0100f, 18, 14);
+            for (int i = 0; i < 4; i++)
+            {
+                float a = i / 4f * Mathf.PI * 2f + 0.4f;
+                Vector3 bar = new Vector3(Mathf.Cos(a) * 0.0104f, 0.117f, Mathf.Sin(a) * 0.0104f);
+                b.Cylinder(p.Bronze, bar, 0.0012f, 0.020f, 8);
+            }
+
+            b.Cylinder(p.Bronze, new Vector3(0f, 0.138f, 0f), 0.0108f, 0.0032f, 14);
+            b.Cone(p.Bronze, new Vector3(0f, 0.141f, 0f), 0.0114f, 0.009f, 14);
+            b.Sphere(p.Snow, new Vector3(0f, 0.150f, 0f), 0.0050f, 12, 8);
             b.Apply(root, "StreetLamp");
             return root;
         }
@@ -308,10 +332,14 @@ namespace SnowGlobe.Editor
         {
             var root = new GameObject("VillageFence");
             var b = new VillageMeshBaker();
-            b.Cylinder(p.DarkTimber, new Vector3(-0.040f, 0f, 0f), 0.004f, 0.036f, 12);
-            b.Cylinder(p.DarkTimber, new Vector3(0.040f, 0f, 0f), 0.004f, 0.036f, 12);
+            b.Cylinder(p.DarkTimber, new Vector3(-0.040f, 0f, 0f), 0.0044f, 0.038f, 14);
+            b.Cylinder(p.DarkTimber, new Vector3(0.040f, 0f, 0f), 0.0044f, 0.038f, 14);
+            b.Cylinder(p.DarkTimber, new Vector3(-0.013f, 0f, 0f), 0.0026f, 0.032f, 10);
+            b.Cylinder(p.DarkTimber, new Vector3(0.013f, 0f, 0f), 0.0026f, 0.032f, 10);
             b.Box(p.Timber, new Vector3(0f, 0.026f, 0f), new Vector3(0.084f, 0.005f, 0.005f));
             b.Box(p.Timber, new Vector3(0f, 0.014f, 0f), new Vector3(0.084f, 0.005f, 0.005f));
+            b.Sphere(p.Snow, new Vector3(-0.040f, 0.039f, 0f), 0.0052f, 10, 8);
+            b.Sphere(p.Snow, new Vector3(0.040f, 0.039f, 0f), 0.0052f, 10, 8);
             b.Box(p.Snow, new Vector3(0f, 0.030f, 0f), new Vector3(0.080f, 0.003f, 0.006f));
             b.Apply(root, "Fence");
             return root;
@@ -376,7 +404,7 @@ namespace SnowGlobe.Editor
             right.y = 0f;
             right.Normalize();
 
-            Vector3 flagWorld = ranch.transform.position + outward * 0.26f + right * 0.30f;
+            Vector3 flagWorld = ranch.transform.position + outward * 0.28f + right * 0.16f;
             Vector3 flagLocal = village.transform.InverseTransformPoint(flagWorld);
             float fy = VillageMeshKit.SnowHeight(flagLocal.x, flagLocal.z);
 
@@ -398,14 +426,15 @@ namespace SnowGlobe.Editor
 
             var flag = new GameObject("Texas Flag");
             flag.transform.SetParent(poleRoot.transform, false);
-            flag.transform.localPosition = new Vector3(0.005f, 0.186f, 0.002f);
-            flag.transform.localRotation = Quaternion.identity;
+            flag.transform.localPosition = new Vector3(-0.005f, 0.186f, 0.002f);
+            flag.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             flag.AddComponent<MeshFilter>().sharedMesh = VillageLook.CreateWavedFlagMesh("TexasFlagCloth", 0.128f, 0.082f, 20, 12);
             var flagRenderer = flag.AddComponent<MeshRenderer>();
             flagRenderer.sharedMaterial = p.FlagTexas;
             flagRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
-            Vector3 signWorld = ranch.transform.position + outward * 0.22f - right * 0.16f;
+            float signStand = YardStandOff(ranch, outward, 0.54f, 0.08f);
+            Vector3 signWorld = ranch.transform.position + outward * signStand - right * 0.24f;
             Vector3 signLocal = village.transform.InverseTransformPoint(signWorld);
             float sy = VillageMeshKit.SnowHeight(signLocal.x, signLocal.z);
             var sign = new GameObject("MAGUIRE Sign");
@@ -426,7 +455,7 @@ namespace SnowGlobe.Editor
             b.Box(p.Snow, new Vector3(0f, 0.102f, 0f), new Vector3(0.150f, 0.004f, 0.014f));
             b.Apply(sign, "MaguireGate");
 
-            Mesh quad = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Meshes/Village/VillageQuad.asset");
+            Mesh quad = VillageLook.SignQuad(false);
             var board = new GameObject("Board");
             board.transform.SetParent(sign.transform, false);
             board.transform.localPosition = new Vector3(0f, 0.068f, 0.006f);
@@ -439,7 +468,7 @@ namespace SnowGlobe.Editor
             back.transform.localPosition = new Vector3(0f, 0.068f, -0.006f);
             back.transform.localRotation = Quaternion.identity;
             back.transform.localScale = new Vector3(0.128f, 0.036f, 1f);
-            back.AddComponent<MeshFilter>().sharedMesh = quad;
+            back.AddComponent<MeshFilter>().sharedMesh = VillageLook.SignQuad(false);
             back.AddComponent<MeshRenderer>().sharedMaterial = p.SignMaguire;
         }
 
@@ -448,6 +477,33 @@ namespace SnowGlobe.Editor
             var go = GameObject.Find(name);
             if (go != null)
                 Object.DestroyImmediate(go);
+        }
+
+        static void RefreshDaveDoriMarker(VillageLook.Palette p)
+        {
+            var marker = GameObject.Find("Uncle David Marker");
+            if (marker == null)
+                return;
+
+            marker.GetComponent<MeshRenderer>().sharedMaterial = p.SignUncle;
+            marker.GetComponent<MeshFilter>().sharedMesh = VillageLook.SignQuad(false);
+            marker.transform.localScale = new Vector3(0.086f, 0.024f, 1f);
+
+            Transform parent = marker.transform.parent;
+            if (parent == null)
+                return;
+
+            Transform existing = parent.Find("Dave and Dori Marker Back");
+            if (existing != null)
+                Object.DestroyImmediate(existing.gameObject);
+
+            var back = new GameObject("Dave and Dori Marker Back");
+            back.transform.SetParent(parent, false);
+            back.transform.localPosition = marker.transform.localPosition + new Vector3(0f, 0f, 0.008f);
+            back.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            back.transform.localScale = marker.transform.localScale;
+            back.AddComponent<MeshFilter>().sharedMesh = VillageLook.SignQuad(false);
+            back.AddComponent<MeshRenderer>().sharedMaterial = p.SignUncle;
         }
 
         static void PlaceHomeNames(VillageLook.Palette p)
@@ -463,13 +519,13 @@ namespace SnowGlobe.Editor
             var root = new GameObject("Home Names");
             root.transform.SetParent(village.transform, false);
 
-            PlaceName(root.transform, p, "David and Dori Retreat", "DAVID & DORI", new Color(0.16f, 0.12f, 0.08f), new Color(0.90f, 0.76f, 0.40f), 0.24f, 0.00f);
-            PlaceName(root.transform, p, "Robert Residence", "ROBERT", new Color(0.18f, 0.20f, 0.24f), new Color(0.92f, 0.93f, 0.95f), 0.24f, 0.00f);
-            PlaceName(root.transform, p, "Sharon Hawaiian Residence", "SHARON", new Color(0.10f, 0.28f, 0.24f), new Color(0.94f, 0.90f, 0.72f), 0.24f, 0.00f);
-            PlaceName(root.transform, p, "Alan Harvey Residence", "ALAN HARVEY", new Color(0.42f, 0.16f, 0.05f), new Color(0.96f, 0.90f, 0.78f), 0.24f, 0.00f);
-            PlaceName(root.transform, p, "John Harvey Residence", "JOHN HARVEY", new Color(0.42f, 0.16f, 0.05f), new Color(0.96f, 0.90f, 0.78f), 0.24f, 0.00f);
-            PlaceName(root.transform, p, "Karen and Mike Ranch", "KAREN & MIKE", new Color(0.22f, 0.12f, 0.06f), new Color(0.90f, 0.78f, 0.42f), 0.24f, 0.10f);
-            PlaceName(root.transform, p, "Denise Brooks Residence", "DENISE", new Color(0.46f, 0.22f, 0.14f), new Color(0.96f, 0.90f, 0.78f), 0.32f, 0.18f);
+            PlaceName(root.transform, p, "David and Dori Retreat", "DAVE & DORI", new Color(0.16f, 0.12f, 0.08f), new Color(0.90f, 0.76f, 0.40f), 0.22f, 0.16f);
+            PlaceName(root.transform, p, "Robert Residence", "ROBERT", new Color(0.18f, 0.20f, 0.24f), new Color(0.92f, 0.93f, 0.95f), 0.22f, 0.00f);
+            PlaceName(root.transform, p, "Sharon Hawaiian Residence", "SHARON", new Color(0.10f, 0.28f, 0.24f), new Color(0.94f, 0.90f, 0.72f), 0.26f, 0.30f);
+            PlaceName(root.transform, p, "Alan Harvey Residence", "ALAN HARVEY", new Color(0.42f, 0.16f, 0.05f), new Color(0.96f, 0.90f, 0.78f), 0.22f, 0.22f);
+            PlaceName(root.transform, p, "John Harvey Residence", "JOHN HARVEY", new Color(0.42f, 0.16f, 0.05f), new Color(0.96f, 0.90f, 0.78f), 0.22f, -0.16f);
+            PlaceName(root.transform, p, "Karen and Mike Ranch", "KAREN & MIKE", new Color(0.22f, 0.12f, 0.06f), new Color(0.90f, 0.78f, 0.42f), 0.22f, 0.12f);
+            PlaceName(root.transform, p, "Denise Brooks Residence", "DENISE", new Color(0.46f, 0.22f, 0.14f), new Color(0.96f, 0.90f, 0.78f), 0.22f, 0.18f);
         }
 
         static void PlaceName(Transform parent, VillageLook.Palette p, string homeName, string label, Color plate, Color ink, float front, float side)
@@ -485,7 +541,8 @@ namespace SnowGlobe.Editor
                 outward = Vector3.back;
             outward.Normalize();
 
-            Vector3 world = home.transform.position + outward * front + home.transform.right * side;
+            float standOff = YardStandOff(home, outward, front, 0.036f);
+            Vector3 world = home.transform.position + outward * standOff + home.transform.right * side;
             Vector3 local = village.transform.InverseTransformPoint(world);
             local.y = VillageMeshKit.SnowHeight(local.x, local.z);
             world = village.transform.TransformPoint(local);
@@ -497,23 +554,18 @@ namespace SnowGlobe.Editor
 
             Material signMat = VillageLook.CreateHomeSign(label, plate, ink);
             var b = new VillageMeshBaker();
-            b.Cylinder(p.DarkTimber, new Vector3(-0.078f, 0f, 0f), 0.0052f, 0.070f, 16);
-            b.Cylinder(p.DarkTimber, new Vector3(0.078f, 0f, 0f), 0.0052f, 0.070f, 16);
-            b.Box(p.DarkTimber, new Vector3(0f, 0.080f, 0f), new Vector3(0.204f, 0.056f, 0.008f));
-            b.Box(p.OrnamentGold, new Vector3(0f, 0.080f, 0.0046f), new Vector3(0.198f, 0.050f, 0.002f));
-            b.Box(p.Snow, new Vector3(0f, 0.110f, 0f), new Vector3(0.196f, 0.005f, 0.012f));
+            b.Cylinder(p.DarkTimber, new Vector3(-0.078f, 0f, 0f), 0.0052f, 0.078f, 16);
+            b.Cylinder(p.DarkTimber, new Vector3(0.078f, 0f, 0f), 0.0052f, 0.078f, 16);
+            b.Box(p.DarkTimber, new Vector3(0f, 0.088f, 0f), new Vector3(0.204f, 0.056f, 0.008f));
+            b.Box(p.OrnamentGold, new Vector3(0f, 0.088f, 0.0046f), new Vector3(0.198f, 0.050f, 0.002f));
+            b.Box(p.Snow, new Vector3(0f, 0.118f, 0f), new Vector3(0.196f, 0.005f, 0.012f));
             b.Apply(sign, label.Replace(" ", "").Replace("&", "And") + "Post");
 
-            Mesh quad = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Meshes/Village/VillageQuad.asset");
-            if (quad == null)
-            {
-                quad = SnowGlobeAssetFactory.CreateQuad("VillageQuad");
-                VillageLook.SaveVillageMesh(quad, "VillageQuad");
-                quad = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Meshes/Village/VillageQuad.asset");
-            }
+            Mesh quad = VillageLook.SignQuad(false);
+            Mesh backQuad = VillageLook.SignQuad(false);
             var board = new GameObject("Name Plate");
             board.transform.SetParent(sign.transform, false);
-            board.transform.localPosition = new Vector3(0f, 0.080f, 0.0048f);
+            board.transform.localPosition = new Vector3(0f, 0.088f, 0.0048f);
             board.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             board.transform.localScale = new Vector3(0.186f, 0.046f, 1f);
             board.AddComponent<MeshFilter>().sharedMesh = quad;
@@ -521,11 +573,61 @@ namespace SnowGlobe.Editor
 
             var back = new GameObject("Name Plate Back");
             back.transform.SetParent(sign.transform, false);
-            back.transform.localPosition = new Vector3(0f, 0.080f, -0.0048f);
+            back.transform.localPosition = new Vector3(0f, 0.088f, -0.0048f);
             back.transform.localRotation = Quaternion.identity;
             back.transform.localScale = new Vector3(0.186f, 0.046f, 1f);
-            back.AddComponent<MeshFilter>().sharedMesh = quad;
+            back.AddComponent<MeshFilter>().sharedMesh = backQuad;
             back.AddComponent<MeshRenderer>().sharedMaterial = signMat;
+        }
+
+        static float HomeFrontExtent(GameObject home, Vector3 outward)
+        {
+            var renderers = home.GetComponentsInChildren<Renderer>();
+            if (renderers == null || renderers.Length == 0)
+                return 0.22f;
+
+            float extent = 0.16f;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] == null || renderers[i].name.Contains("Contact"))
+                    continue;
+                if (renderers[i].bounds.size.magnitude > 1.35f)
+                    continue;
+
+                Vector3 delta = renderers[i].bounds.center - home.transform.position;
+                delta.y = 0f;
+                if (delta.magnitude > 0.62f)
+                    continue;
+
+                Vector3 c = renderers[i].bounds.center;
+                Vector3 e = renderers[i].bounds.extents;
+                for (int x = -1; x <= 1; x += 2)
+                for (int y = -1; y <= 1; y += 2)
+                for (int z = -1; z <= 1; z += 2)
+                {
+                    Vector3 corner = c + new Vector3(e.x * x, e.y * y, e.z * z);
+                    extent = Mathf.Max(extent, Vector3.Dot(corner - home.transform.position, outward));
+                }
+            }
+
+            return Mathf.Clamp(extent, 0.16f, 0.42f);
+        }
+
+        static float YardStandOff(GameObject home, Vector3 outward, float preferred, float clearance)
+        {
+            float extent = HomeFrontExtent(home, outward);
+            var square = GameObject.Find("Village Square");
+            var village = GameObject.Find("Village");
+            float desired = Mathf.Max(preferred, extent + clearance);
+            if (square == null || village == null)
+                return desired;
+
+            Vector3 toSquare = square.transform.position - home.transform.position;
+            toSquare.y = 0f;
+            float houseRadius = toSquare.magnitude;
+            float streetKeepOut = (VillageNeighborhoodBuild.StreetRadius + VillageNeighborhoodBuild.StreetWidth * 0.5f) * village.transform.lossyScale.x + 0.012f;
+            float maxStand = Mathf.Max(0.16f, houseRadius - streetKeepOut);
+            return Mathf.Clamp(desired, 0.16f, maxStand);
         }
 
         static void ClearHomeFronts()
@@ -560,7 +662,7 @@ namespace SnowGlobe.Editor
                     toTree.y = 0f;
                     float along = Vector3.Dot(toTree, outward);
                     Vector3 lateral = toTree - outward * along;
-                    if (along < 0.02f || along > 0.72f || lateral.magnitude > 0.28f)
+                    if (along < 0.02f || along > 0.92f || lateral.magnitude > 0.34f)
                         continue;
 
                     Vector3 side = lateral.sqrMagnitude > 0.0001f ? lateral.normalized : home.transform.right;
@@ -661,7 +763,7 @@ namespace SnowGlobe.Editor
 
             fill.type = LightType.Directional;
             fill.color = new Color(1f, 0.88f, 0.74f);
-            fill.intensity = 0.50f;
+            fill.intensity = 0.46f;
             fill.shadows = LightShadows.None;
             if (moon != null)
                 fill.transform.rotation = Quaternion.LookRotation(-moon.transform.forward + Vector3.down * 0.15f, Vector3.up);
@@ -675,18 +777,18 @@ namespace SnowGlobe.Editor
             if (presentation != null)
             {
                 var so = new SerializedObject(presentation);
-                so.FindProperty("fogColor").colorValue = new Color(0.58f, 0.68f, 0.80f, 1f);
-                so.FindProperty("fogDensity").floatValue = 0.010f;
-                so.FindProperty("ambientSky").colorValue = new Color(0.62f, 0.70f, 0.84f);
-                so.FindProperty("ambientEquator").colorValue = new Color(0.52f, 0.50f, 0.48f);
-                so.FindProperty("ambientGround").colorValue = new Color(0.28f, 0.26f, 0.24f);
+                so.FindProperty("fogColor").colorValue = new Color(0.62f, 0.70f, 0.82f, 1f);
+                so.FindProperty("fogDensity").floatValue = 0.008f;
+                so.FindProperty("ambientSky").colorValue = new Color(0.66f, 0.74f, 0.88f);
+                so.FindProperty("ambientEquator").colorValue = new Color(0.58f, 0.54f, 0.50f);
+                so.FindProperty("ambientGround").colorValue = new Color(0.32f, 0.30f, 0.28f);
                 so.ApplyModifiedPropertiesWithoutUndo();
             }
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.62f, 0.70f, 0.84f);
-            RenderSettings.ambientEquatorColor = new Color(0.52f, 0.50f, 0.48f);
-            RenderSettings.ambientGroundColor = new Color(0.28f, 0.26f, 0.24f);
+            RenderSettings.ambientSkyColor = new Color(0.66f, 0.74f, 0.88f);
+            RenderSettings.ambientEquatorColor = new Color(0.58f, 0.54f, 0.50f);
+            RenderSettings.ambientGroundColor = new Color(0.32f, 0.30f, 0.28f);
 
             Light moon = null;
             foreach (var light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
@@ -694,10 +796,10 @@ namespace SnowGlobe.Editor
                 if (light.type == LightType.Directional && light.name.Contains("Moon"))
                 {
                     moon = light;
-                    light.color = new Color(0.78f, 0.84f, 0.96f);
-                    light.intensity = 1.24f;
+                    light.color = new Color(0.82f, 0.88f, 0.98f);
+                    light.intensity = 1.08f;
                     light.shadows = LightShadows.Soft;
-                    light.shadowStrength = 0.54f;
+                    light.shadowStrength = 0.70f;
                 }
             }
 
@@ -712,8 +814,8 @@ namespace SnowGlobe.Editor
                     var light = glow.GetComponent<Light>();
                     if (light != null)
                     {
-                        light.intensity = 0.82f;
-                        light.range = 0.28f;
+                        light.intensity = 1.05f;
+                        light.range = 0.42f;
                         light.color = new Color(1f, 0.84f, 0.55f);
                     }
                 }
@@ -724,14 +826,14 @@ namespace SnowGlobe.Editor
         {
             TunePipeline("Assets/Settings/PC_RPAsset.asset", 4, 1f, 2048, 8);
             TunePipeline("Assets/Settings/Mobile_RPAsset.asset", 2, 0.92f, 1024, 4);
-            TuneSsao("Assets/Settings/PC_Renderer.asset", 0.46f, 0.09f, 2, 2);
+            TuneSsao("Assets/Settings/PC_Renderer.asset", 0.70f, 0.085f, 3, 2);
 
             var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/SnowGlobeVolumeProfile.asset");
             if (profile != null && profile.TryGet(out Bloom bloom))
             {
-                bloom.threshold.Override(1.05f);
-                bloom.intensity.Override(0.14f);
-                bloom.scatter.Override(0.58f);
+                bloom.threshold.Override(0.98f);
+                bloom.intensity.Override(0.18f);
+                bloom.scatter.Override(0.62f);
                 bloom.highQualityFiltering.Override(true);
                 EditorUtility.SetDirty(profile);
             }
@@ -807,25 +909,58 @@ namespace SnowGlobe.Editor
 
         static void RestoreSnowMaterial()
         {
+            Texture2D albedo = SaveOrReplaceSharedTex("SnowAlbedo", () => SnowAlbedo(512), () => SnowNormal(512));
             var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Snow.mat");
-            var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/SnowAlbedo.png");
             var normal = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/SnowNormal.png");
             if (mat == null)
                 return;
-            mat.SetColor("_BaseColor", Color.white);
+            mat.SetColor("_BaseColor", new Color(0.82f, 0.86f, 0.92f));
             mat.SetFloat("_Metallic", 0.02f);
-            mat.SetFloat("_Smoothness", 0.46f);
+            mat.SetFloat("_Smoothness", 0.22f);
             if (albedo != null)
                 mat.SetTexture("_BaseMap", albedo);
             if (normal != null)
             {
                 mat.SetTexture("_BumpMap", normal);
                 mat.EnableKeyword("_NORMALMAP");
-                mat.SetFloat("_BumpScale", 0.45f);
+                mat.SetFloat("_BumpScale", 0.58f);
             }
 
-            mat.SetTextureScale("_BaseMap", new Vector2(1f, 1f));
+            mat.SetTextureScale("_BaseMap", new Vector2(3.4f, 3.4f));
+            mat.SetTextureScale("_BumpMap", new Vector2(3.6f, 3.6f));
             EditorUtility.SetDirty(mat);
+        }
+
+        static void UpgradeCourtyard()
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Village/VillageCourtyard.mat");
+            if (mat == null)
+                return;
+            mat.SetColor("_BaseColor", new Color(0.78f, 0.84f, 0.72f));
+            mat.SetFloat("_Smoothness", 0.22f);
+            EditorUtility.SetDirty(mat);
+        }
+
+        static Texture2D SaveOrReplaceSharedTex(string name, System.Func<Texture2D> albedo, System.Func<Texture2D> normal)
+        {
+            string albedoPath = $"Assets/Textures/{name}.png";
+            Texture2D albedoTex = albedo();
+            File.WriteAllBytes(albedoPath, albedoTex.EncodeToPNG());
+            Object.DestroyImmediate(albedoTex);
+            AssetDatabase.ImportAsset(albedoPath, ImportAssetOptions.ForceUpdate);
+            ConfigureTex(albedoPath, false, 512);
+
+            if (normal != null)
+            {
+                string normalPath = $"Assets/Textures/{name.Replace("Albedo", "Normal")}.png";
+                Texture2D normalTex = normal();
+                File.WriteAllBytes(normalPath, normalTex.EncodeToPNG());
+                Object.DestroyImmediate(normalTex);
+                AssetDatabase.ImportAsset(normalPath, ImportAssetOptions.ForceUpdate);
+                ConfigureTex(normalPath, true, 512);
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(albedoPath);
         }
 
         static void SetTiling(string path, float scale)
@@ -841,9 +976,19 @@ namespace SnowGlobe.Editor
 
         static void UpgradeSnowTerrain()
         {
-            Mesh terrain = SnowGlobeAssetFactory.CreateSnowTerrain(1.28f, 96);
+            Mesh terrain = SnowGlobeAssetFactory.CreateSnowTerrain(1.28f, 128);
             terrain.name = "SnowTerrain";
-            SnowGlobeAssetFactory.SaveMesh(terrain, "SnowTerrain");
+            Mesh saved = SnowGlobeAssetFactory.SaveMesh(terrain, "SnowTerrain");
+            var ground = GameObject.Find("Snow Terrain");
+            if (ground != null)
+            {
+                var filter = ground.GetComponent<MeshFilter>();
+                if (filter != null)
+                    filter.sharedMesh = saved;
+                var collider = ground.GetComponent<MeshCollider>();
+                if (collider != null)
+                    collider.sharedMesh = saved;
+            }
         }
 
         static void RebuildDenise(VillageLook.Palette palette)
@@ -851,6 +996,30 @@ namespace SnowGlobe.Editor
             var mats = DeniseResidenceBuilder.CreateMaterials();
             ReplacePrefabContents("Assets/Prefabs/Village/BrooksDenise.prefab", DeniseResidenceBuilder.BuildResidence(mats));
             ReplacePrefabContents("Assets/Prefabs/Village/DenisePatio.prefab", DeniseResidenceBuilder.BuildPatio(mats));
+            ReplaceScenePrefabInstance("Denise Brooks Residence", "Assets/Prefabs/Village/BrooksDenise.prefab");
+            ReplaceScenePrefabInstance("Denise Patio", "Assets/Prefabs/Village/DenisePatio.prefab");
+        }
+
+        static void ReplaceScenePrefabInstance(string sceneName, string prefabPath)
+        {
+            var sceneObject = GameObject.Find(sceneName);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (prefab == null)
+                return;
+
+            Transform parent = sceneObject != null ? sceneObject.transform.parent : null;
+            Vector3 position = sceneObject != null ? sceneObject.transform.position : Vector3.zero;
+            Quaternion rotation = sceneObject != null ? sceneObject.transform.rotation : Quaternion.identity;
+            Vector3 scale = sceneObject != null ? sceneObject.transform.localScale : Vector3.one;
+            if (sceneObject != null)
+                Object.DestroyImmediate(sceneObject);
+
+            var restored = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            restored.name = sceneName;
+            if (parent != null)
+                restored.transform.SetParent(parent, true);
+            restored.transform.SetPositionAndRotation(position, rotation);
+            restored.transform.localScale = scale;
         }
 
         static void Tune(string path, float metallic, float smoothness)
@@ -914,23 +1083,27 @@ namespace SnowGlobe.Editor
             int segs = Mathf.Max(28, segments);
 
             if (!snowOnly)
-                AddCoreCone(verts, norms, uvs, tris, radius * 0.38f, height * 0.90f, segs);
+                AddCoreCone(verts, norms, uvs, tris, radius * 0.34f, height * 0.94f, segs);
 
+            int branches = Mathf.Max(14, segs / 4);
             for (int layer = 0; layer < layers; layer++)
             {
                 float t = layers == 1 ? 0f : layer / (float)(layers - 1);
-                float y = 0.036f + t * (height - 0.11f);
-                float layerR = Mathf.Lerp(radius, radius * 0.15f, Mathf.Pow(t, 0.84f));
-                float thick = Mathf.Lerp(0.026f, 0.012f, t);
+                float y = 0.022f + t * (height - 0.08f);
+                float layerR = Mathf.Lerp(radius * 0.96f, radius * 0.12f, Mathf.Pow(t, 0.86f));
+                float thick = Mathf.Lerp(0.022f, 0.010f, t);
                 if (snowOnly)
                 {
-                    if (layer == 0)
+                    if (t < 0.38f)
                         continue;
-                    AddBoughSkirt(verts, norms, uvs, tris, y + 0.003f, layerR * 0.70f, thick * 0.42f, segs, layer, true);
+                    AddBoughSkirt(verts, norms, uvs, tris, y + 0.004f, layerR * 0.70f, thick * 0.28f, segs, layer, true);
                 }
                 else
                 {
                     AddBoughSkirt(verts, norms, uvs, tris, y, layerR, thick, segs, layer, false);
+                    AddVolumeBranchRing(verts, norms, uvs, tris, y + thick * 0.12f, layerR * 0.88f, thick * 0.64f, branches, layer, false);
+                    float y2 = y + (height / Mathf.Max(1, layers)) * 0.50f;
+                    AddBoughSkirt(verts, norms, uvs, tris, y2, layerR * 0.86f, thick * 0.70f, segs, layer + 9, false);
                 }
             }
 
@@ -980,14 +1153,67 @@ namespace SnowGlobe.Editor
             }
         }
 
+        static void AddVolumeBranchRing(List<Vector3> verts, List<Vector3> norms, List<Vector2> uvs, List<int> tris,
+            float y, float radius, float thickness, int branches, int layer, bool snowOnly)
+        {
+            for (int b = 0; b < branches; b++)
+            {
+                float az = (b + layer * 0.37f) / branches * Mathf.PI * 2f;
+                float reach = radius * (0.78f + 0.10f * Mathf.Sin(b * 1.7f + layer * 0.8f));
+                float droop = snowOnly ? 0.016f : 0.040f + 0.016f * (1f - y);
+                Vector3 dir = new Vector3(Mathf.Cos(az), snowOnly ? -0.04f : -0.08f, Mathf.Sin(az));
+                Vector3 root = new Vector3(Mathf.Cos(az), 0f, Mathf.Sin(az)) * (radius * 0.12f) + Vector3.up * y;
+                float width = thickness * (snowOnly ? 0.62f : 1.18f);
+                float depth = thickness * (snowOnly ? 0.36f : 0.70f);
+                AddFirBranch(verts, norms, uvs, tris, root, dir, reach, width, depth, droop);
+            }
+        }
+
+        static void AddBranchRing(List<Vector3> verts, List<Vector3> norms, List<Vector2> uvs, List<int> tris,
+            float y, float radius, float thickness, int branches, int layer, bool snowOnly)
+        {
+            for (int b = 0; b < branches; b++)
+            {
+                float az = (b + layer * 0.37f) / branches * Mathf.PI * 2f;
+                float reach = radius * (0.90f + 0.18f * Mathf.Sin(b * 1.7f + layer * 0.8f));
+                float droop = snowOnly ? 0.024f : 0.066f + 0.020f * (1f - y);
+                Vector3 dir = new Vector3(Mathf.Cos(az), 0f, Mathf.Sin(az));
+                Vector3 side = new Vector3(-dir.z, 0f, dir.x);
+                Vector3 root = dir * (radius * 0.12f) + Vector3.up * y;
+                Vector3 mid = dir * (reach * 0.55f) + Vector3.up * (y - droop * 0.35f);
+                Vector3 tip = dir * reach + Vector3.up * (y - droop);
+                float half = thickness * (snowOnly ? 0.55f : 1f);
+                int start = verts.Count;
+                verts.Add(root + side * half * 0.35f);
+                verts.Add(root - side * half * 0.35f);
+                verts.Add(mid + side * half);
+                verts.Add(mid - side * half);
+                verts.Add(tip + side * half * 0.18f);
+                verts.Add(tip - side * half * 0.18f);
+                verts.Add(mid + Vector3.up * thickness * 0.45f);
+                for (int i = 0; i < 7; i++)
+                {
+                    norms.Add(Vector3.up);
+                    uvs.Add(new Vector2(i / 6f, b / (float)branches));
+                }
+
+                AddQuad(tris, start, start + 2, start + 3, start + 1);
+                AddQuad(tris, start + 2, start + 4, start + 5, start + 3);
+                tris.Add(start); tris.Add(start + 6); tris.Add(start + 2);
+                tris.Add(start + 1); tris.Add(start + 3); tris.Add(start + 6);
+                tris.Add(start + 2); tris.Add(start + 6); tris.Add(start + 4);
+                tris.Add(start + 3); tris.Add(start + 5); tris.Add(start + 6);
+            }
+        }
+
         static void AddBoughSkirt(List<Vector3> verts, List<Vector3> norms, List<Vector2> uvs, List<int> tris,
             float y, float radius, float thickness, int segments, int layer, bool snowOnly)
         {
             const int rings = 5;
             int topStart = verts.Count;
-            float inner = snowOnly ? radius * 0.18f : radius * 0.10f;
-            float droop = snowOnly ? 0.010f : 0.018f;
-            float lift = snowOnly ? 0.005f : 0f;
+            float inner = snowOnly ? radius * 0.28f : radius * 0.14f;
+            float droop = snowOnly ? 0.016f : 0.048f;
+            float lift = snowOnly ? 0.006f : 0f;
 
             for (int r = 0; r <= rings; r++)
             {
@@ -997,8 +1223,8 @@ namespace SnowGlobe.Editor
                 {
                     float v = i / (float)segments;
                     float az = v * Mathf.PI * 2f + layer * 0.17f;
-                    float needle = 0.90f + 0.10f * Mathf.Abs(Mathf.Sin(i * 2.6f + layer * 0.8f));
-                    float jag = u > 0.72f ? needle : 1f;
+                    float needle = 0.978f + 0.022f * Mathf.Abs(Mathf.Sin(i * 1.7f + layer * 0.65f));
+                    float jag = u > 0.74f ? needle : 1f;
                     float yy = y + lift + thickness * (1f - u) - droop * u * u;
                     Vector3 p = new Vector3(Mathf.Cos(az) * ringR * jag, yy, Mathf.Sin(az) * ringR * jag);
                     verts.Add(p);
@@ -1032,8 +1258,8 @@ namespace SnowGlobe.Editor
                 {
                     float v = i / (float)segments;
                     float az = v * Mathf.PI * 2f + layer * 0.17f;
-                    float needle = 0.90f + 0.10f * Mathf.Abs(Mathf.Sin(i * 2.6f + layer * 0.8f));
-                    float jag = u > 0.72f ? needle : 1f;
+                    float needle = 0.978f + 0.022f * Mathf.Abs(Mathf.Sin(i * 1.7f + layer * 0.65f));
+                    float jag = u > 0.74f ? needle : 1f;
                     float yy = y - thickness * 0.35f * (1f - u) - droop * u * u * 0.85f;
                     verts.Add(new Vector3(Mathf.Cos(az) * ringR * jag, yy, Mathf.Sin(az) * ringR * jag));
                     norms.Add(Vector3.down);
@@ -1225,8 +1451,8 @@ namespace SnowGlobe.Editor
                 {
                     float n = Mathf.PerlinNoise(x * 0.08f, y * 0.18f);
                     float n2 = Mathf.PerlinNoise(x * 0.31f + 4f, y * 0.07f);
-                    Color c = Color.Lerp(new Color(0.12f, 0.26f, 0.12f), new Color(0.22f, 0.40f, 0.18f), n);
-                    c = Color.Lerp(c, new Color(0.28f, 0.46f, 0.20f), n2 * 0.35f);
+                    Color c = Color.Lerp(new Color(0.10f, 0.24f, 0.12f), new Color(0.20f, 0.42f, 0.18f), n);
+                    c = Color.Lerp(c, new Color(0.28f, 0.50f, 0.22f), n2 * 0.40f);
                     tex.SetPixel(x, y, c);
                 }
             }
@@ -1359,11 +1585,15 @@ namespace SnowGlobe.Editor
             {
                 for (int x = 0; x < size; x++)
                 {
-                    float n = Mathf.PerlinNoise(x * 0.07f, y * 0.07f);
-                    float sparkle = Mathf.PerlinNoise(x * 0.41f, y * 0.41f);
-                    Color c = Color.Lerp(new Color(0.86f, 0.90f, 0.95f), Color.white, n);
-                    if (sparkle > 0.82f)
-                        c = Color.Lerp(c, Color.white, 0.5f);
+                    float n = Mathf.PerlinNoise(x * 0.028f, y * 0.028f);
+                    float n2 = Mathf.PerlinNoise(x * 0.09f + 8f, y * 0.08f);
+                    float crust = Mathf.PerlinNoise(x * 0.18f + 2f, y * 0.16f);
+                    float sparkle = Mathf.PerlinNoise(x * 0.34f, y * 0.31f);
+                    Color c = Color.Lerp(new Color(0.78f, 0.84f, 0.92f), new Color(0.94f, 0.96f, 0.99f), n);
+                    c = Color.Lerp(c, new Color(0.86f, 0.90f, 0.95f), n2 * 0.22f);
+                    c = Color.Lerp(c, new Color(0.90f, 0.93f, 0.97f), crust * 0.10f);
+                    if (sparkle > 0.86f)
+                        c = Color.Lerp(c, new Color(0.97f, 0.98f, 1f), (sparkle - 0.86f) * 1.4f);
                     tex.SetPixel(x, y, c);
                 }
             }
@@ -1374,7 +1604,13 @@ namespace SnowGlobe.Editor
 
         static Texture2D SnowNormal(int size)
         {
-            return HeightNormal(size, (x, y) => Mathf.PerlinNoise(x * 0.11f, y * 0.11f));
+            return HeightNormal(size, (x, y) =>
+            {
+                float n = Mathf.PerlinNoise(x * 0.055f, y * 0.055f);
+                float grit = Mathf.PerlinNoise(x * 0.16f, y * 0.15f);
+                float crust = Mathf.PerlinNoise(x * 0.28f + 3f, y * 0.26f);
+                return n * 0.62f + grit * 0.26f + crust * 0.12f;
+            });
         }
 
         static Texture2D HeightNormal(int size, System.Func<int, int, float> height)

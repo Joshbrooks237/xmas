@@ -72,7 +72,7 @@ namespace SnowGlobe.Editor
                 Trim = Lit("DeniseTrim", new Color(0.98f, 0.96f, 0.92f), 0.03f, 0.40f),
                 Roof = Lit("DeniseRoof", new Color(0.78f, 0.42f, 0.26f), 0.06f, 0.20f, roofTex, roofN),
                 Fascia = Lit("DeniseFascia", new Color(0.78f, 0.72f, 0.64f), 0.03f, 0.28f, woodTex, woodN),
-                Soffit = Lit("DeniseSoffit", new Color(0.90f, 0.86f, 0.78f), 0.02f, 0.24f),
+                Soffit = Lit("DeniseSoffit", new Color(0.62f, 0.52f, 0.40f), 0.02f, 0.18f),
                 Stone = Lit("DeniseStone", new Color(0.72f, 0.68f, 0.60f), 0.04f, 0.20f, patioTex, patioN),
                 Drive = Lit("DeniseDrive", new Color(0.55f, 0.54f, 0.52f), 0.04f, 0.18f, driveTex, null),
                 Patio = Lit("DenisePatio", new Color(0.78f, 0.70f, 0.58f), 0.03f, 0.22f, patioTex, patioN),
@@ -97,7 +97,7 @@ namespace SnowGlobe.Editor
                 Cream = Load("Assets/Materials/Village/VillageCream.mat") ?? Lit("DeniseCream", new Color(0.90f, 0.86f, 0.76f), 0.03f, 0.36f),
                 Leather = Load("Assets/Materials/Village/VillageLeather.mat") ?? Lit("DeniseLeather", new Color(0.28f, 0.14f, 0.08f), 0.08f, 0.34f),
                 Cross = Emissive("DeniseCross", new Color(0.92f, 0.86f, 0.70f), new Color(0.55f, 0.46f, 0.28f)),
-                Sign = UnlitSign("DeniseLiveLaughLove", VillageLook.CreateSignTexture("LIVE  LAUGH  LOVE", new Color(0.93f, 0.88f, 0.78f), new Color(0.38f, 0.24f, 0.16f))),
+                Sign = UnlitSign("DeniseLiveLaughLove", VillageLook.CreateSignTexture("LIVE LAUGH LOVE", new Color(0.93f, 0.88f, 0.78f), new Color(0.38f, 0.24f, 0.16f))),
                 Lawn = Lit("DeniseLawn", new Color(0.78f, 0.82f, 0.74f), 0.02f, 0.18f, lawnTex, null)
             };
         }
@@ -130,10 +130,11 @@ namespace SnowGlobe.Editor
             b.ThickHipSoffit(m.Soffit, 0.214f, 0.150f, plateY, 0.064f, 0.018f, 0.012f, 0.010f);
             b.Box(m.Fascia, new Vector3(-0.012f, plateY + 0.002f, -0.080f), new Vector3(0.230f, 0.008f, 0.008f));
             b.Box(m.Fascia, new Vector3(-0.012f, plateY + 0.002f, 0.088f), new Vector3(0.230f, 0.008f, 0.008f));
-            b.Box(m.Snow, new Vector3(-0.012f, plateY + 0.046f, 0.004f), new Vector3(0.090f, 0.005f, 0.050f));
+            b.ThickHipOuter(m.Snow, 0.168f, 0.112f, plateY + 0.010f, 0.048f, 0.004f, 0.003f, 0.002f);
+            b.Box(m.Snow, new Vector3(-0.012f, plateY + 0.058f, 0.004f), new Vector3(0.048f, 0.0025f, 0.016f));
             b.OrientedBox(m.Roof, new Vector3(0.118f, 0.072f, 0.010f), new Vector3(0.084f, 0.010f, 0.122f), Quaternion.Euler(8f, 0f, 0f));
             b.Box(m.Fascia, new Vector3(0.118f, 0.066f, -0.048f), new Vector3(0.086f, 0.006f, 0.006f));
-            b.Box(m.Snow, new Vector3(0.118f, 0.078f, 0.010f), new Vector3(0.050f, 0.004f, 0.070f));
+            b.Box(m.Snow, new Vector3(0.118f, 0.078f, 0.010f), new Vector3(0.042f, 0.0035f, 0.056f));
 
             Door(b, m, new Vector3(-0.012f, baseY, -0.064f));
             Window(b, m, new Vector3(-0.068f, 0.050f, -0.064f), 0.030f, 0.028f, 0f, true);
@@ -187,22 +188,28 @@ namespace SnowGlobe.Editor
             Post(b, m.Trim, new Vector3(0.074f, 0.014f, 0.096f), 0.052f);
             Post(b, m.Trim, new Vector3(-0.074f, 0.014f, 0.164f), 0.052f);
             Post(b, m.Trim, new Vector3(0.074f, 0.014f, 0.164f), 0.052f);
-            b.Box(m.Wood, new Vector3(0f, 0.068f, 0.130f), new Vector3(0.160f, 0.006f, 0.080f));
-            b.Box(m.Soffit, new Vector3(0f, 0.064f, 0.130f), new Vector3(0.150f, 0.004f, 0.072f));
-            for (int i = 0; i < 7; i++)
+            b.Box(m.Wood, new Vector3(0f, 0.070f, 0.168f), new Vector3(0.164f, 0.008f, 0.008f));
+            b.Box(m.Wood, new Vector3(0f, 0.070f, 0.092f), new Vector3(0.164f, 0.008f, 0.008f));
+            b.Box(m.Wood, new Vector3(-0.078f, 0.070f, 0.130f), new Vector3(0.008f, 0.008f, 0.084f));
+            b.Box(m.Wood, new Vector3(0.078f, 0.070f, 0.130f), new Vector3(0.008f, 0.008f, 0.084f));
+            b.Box(m.Fascia, new Vector3(0f, 0.068f, 0.170f), new Vector3(0.166f, 0.008f, 0.006f));
+            b.Box(m.Fascia, new Vector3(0f, 0.068f, 0.090f), new Vector3(0.166f, 0.008f, 0.006f));
+            for (int i = 0; i < 9; i++)
             {
-                float z = 0.098f + i * 0.010f;
-                b.Box(m.DarkWood, new Vector3(0f, 0.072f, z), new Vector3(0.154f, 0.003f, 0.004f));
+                float z = 0.098f + i * 0.008f;
+                b.Box(m.DarkWood, new Vector3(0f, 0.074f, z), new Vector3(0.154f, 0.003f, 0.0035f));
             }
 
+            b.Box(m.Snow, new Vector3(-0.046f, 0.077f, 0.130f), new Vector3(0.028f, 0.0025f, 0.018f));
+            b.Box(m.Snow, new Vector3(0.050f, 0.077f, 0.142f), new Vector3(0.022f, 0.0025f, 0.014f));
             b.Box(m.Garland, new Vector3(0f, 0.060f, 0.168f), new Vector3(0.148f, 0.004f, 0.004f));
             FlowerBed(b, m, new Vector3(-0.086f, 0.010f, 0.164f));
             FlowerBed(b, m, new Vector3(0.086f, 0.010f, 0.164f));
-            b.Sphere(m.Shrub, new Vector3(-0.092f, 0.018f, 0.112f), 0.012f, 8, 6);
-            b.Sphere(m.Shrub, new Vector3(0.092f, 0.018f, 0.112f), 0.012f, 8, 6);
+            PatioShrub(b, m, new Vector3(-0.092f, 0.014f, 0.112f));
+            PatioShrub(b, m, new Vector3(0.092f, 0.014f, 0.112f));
             b.Apply(root, "DenisePatio");
-            AddPointLight(root, "Patio Warm Light", new Vector3(0f, 0.048f, 0.132f), new Color(1f, 0.80f, 0.50f), 1.85f, 0.110f);
-            AddPointLight(root, "Patio Fill Light", new Vector3(0f, 0.030f, 0.118f), new Color(1f, 0.76f, 0.46f), 1.15f, 0.090f);
+            AddPointLight(root, "Patio Warm Light", new Vector3(0f, 0.048f, 0.132f), new Color(1f, 0.80f, 0.50f), 0.92f, 0.090f);
+            AddPointLight(root, "Patio Fill Light", new Vector3(0f, 0.030f, 0.118f), new Color(1f, 0.76f, 0.46f), 0.62f, 0.074f);
             return root;
         }
 
@@ -210,10 +217,11 @@ namespace SnowGlobe.Editor
         {
             b.Box(m.Wood, new Vector3(-0.012f, 0.020f, -0.094f), new Vector3(0.128f, 0.010f, 0.054f));
             b.Box(m.Stone, new Vector3(-0.012f, 0.014f, -0.094f), new Vector3(0.136f, 0.006f, 0.060f));
-            b.Box(m.Trim, new Vector3(-0.012f, 0.070f, -0.094f), new Vector3(0.136f, 0.008f, 0.060f));
-            b.Box(m.Soffit, new Vector3(-0.012f, 0.065f, -0.094f), new Vector3(0.126f, 0.005f, 0.052f));
+            b.Box(m.Trim, new Vector3(-0.012f, 0.070f, -0.094f), new Vector3(0.136f, 0.006f, 0.060f));
+            b.Box(m.Soffit, new Vector3(-0.012f, 0.066f, -0.094f), new Vector3(0.126f, 0.003f, 0.052f));
+            b.Box(m.Roof, new Vector3(-0.012f, 0.076f, -0.094f), new Vector3(0.140f, 0.005f, 0.064f));
             b.Box(m.Fascia, new Vector3(-0.012f, 0.068f, -0.122f), new Vector3(0.138f, 0.008f, 0.006f));
-            b.Box(m.Snow, new Vector3(-0.012f, 0.076f, -0.094f), new Vector3(0.096f, 0.004f, 0.034f));
+            b.Box(m.Snow, new Vector3(-0.012f, 0.080f, -0.094f), new Vector3(0.078f, 0.003f, 0.028f));
             SquarePost(b, m.Trim, new Vector3(-0.066f, 0.020f, -0.114f), 0.048f);
             SquarePost(b, m.Trim, new Vector3(0.042f, 0.020f, -0.114f), 0.048f);
             SquarePost(b, m.Trim, new Vector3(-0.030f, 0.020f, -0.114f), 0.048f);
@@ -228,9 +236,8 @@ namespace SnowGlobe.Editor
             b.Box(m.Lawn, new Vector3(-0.070f, 0.003f, -0.108f), new Vector3(0.090f, 0.004f, 0.070f));
             FlowerBed(b, m, new Vector3(-0.086f, 0.008f, -0.086f));
             FlowerBed(b, m, new Vector3(0.046f, 0.008f, -0.086f));
-            b.Sphere(m.Shrub, new Vector3(-0.108f, 0.016f, -0.070f), 0.014f, 8, 6);
-            b.Sphere(m.Snow, new Vector3(-0.108f, 0.026f, -0.070f), 0.008f, 7, 5);
-            b.Sphere(m.Shrub, new Vector3(0.070f, 0.014f, -0.078f), 0.012f, 8, 6);
+            PatioShrub(b, m, new Vector3(-0.108f, 0.008f, -0.070f), 0.012f);
+            PatioShrub(b, m, new Vector3(0.070f, 0.008f, -0.078f), 0.011f);
         }
 
         static void Nativity(VillageMeshBaker b, Mats m)
@@ -290,24 +297,26 @@ namespace SnowGlobe.Editor
             var post = new GameObject("Live Laugh Love Post");
             post.transform.SetParent(root.transform, false);
             var baker = new VillageMeshBaker();
-            baker.Box(m.DarkWood, new Vector3(-0.128f, 0.022f, -0.150f), new Vector3(0.006f, 0.044f, 0.006f));
+            baker.Box(m.DarkWood, new Vector3(-0.086f, 0.022f, -0.162f), new Vector3(0.006f, 0.044f, 0.006f));
+            baker.Box(m.DarkWood, new Vector3(-0.086f, 0.046f, -0.162f), new Vector3(0.098f, 0.028f, 0.006f));
             baker.Apply(post, "DeniseSignPost");
 
+            Mesh mesh = VillageLook.SignQuad(false);
             var board = new GameObject("Live Laugh Love Sign");
             board.transform.SetParent(root.transform, false);
-            board.transform.localPosition = new Vector3(-0.128f, 0.048f, -0.154f);
-            board.transform.localRotation = Quaternion.Euler(0f, 12f, 0f);
-            board.transform.localScale = new Vector3(0.072f, 0.020f, 1f);
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Meshes/Village/VillageQuad.asset");
-            if (mesh == null)
-            {
-                mesh = SnowGlobeAssetFactory.CreateQuad("VillageQuad");
-                VillageLook.SaveVillageMesh(mesh, "VillageQuad");
-                mesh = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Meshes/Village/VillageQuad.asset");
-            }
-
+            board.transform.localPosition = new Vector3(-0.086f, 0.048f, -0.166f);
+            board.transform.localRotation = Quaternion.identity;
+            board.transform.localScale = new Vector3(0.090f, 0.022f, 1f);
             board.AddComponent<MeshFilter>().sharedMesh = mesh;
             board.AddComponent<MeshRenderer>().sharedMaterial = m.Sign;
+
+            var back = new GameObject("Live Laugh Love Sign Back");
+            back.transform.SetParent(root.transform, false);
+            back.transform.localPosition = new Vector3(-0.086f, 0.048f, -0.158f);
+            back.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            back.transform.localScale = new Vector3(0.090f, 0.022f, 1f);
+            back.AddComponent<MeshFilter>().sharedMesh = VillageLook.SignQuad(false);
+            back.AddComponent<MeshRenderer>().sharedMaterial = m.Sign;
         }
 
         static void Window(VillageMeshBaker b, Mats m, Vector3 pos, float w, float h, float yaw, bool treeWindow)
@@ -345,11 +354,25 @@ namespace SnowGlobe.Editor
 
         static void FlowerBed(VillageMeshBaker b, Mats m, Vector3 pos)
         {
-            b.Box(m.Stone, pos, new Vector3(0.036f, 0.008f, 0.016f));
-            b.Sphere(m.Shrub, pos + new Vector3(0f, 0.010f, 0f), 0.008f);
-            b.Sphere(m.FlowerPink, pos + new Vector3(-0.008f, 0.014f, 0.002f), 0.0045f);
-            b.Sphere(m.FlowerYellow, pos + new Vector3(0.007f, 0.013f, -0.002f), 0.004f);
-            b.Sphere(m.FlowerWhite, pos + new Vector3(0.000f, 0.015f, 0.003f), 0.0038f);
+            b.Box(m.Stone, pos, new Vector3(0.036f, 0.010f, 0.018f));
+            b.Box(m.Lawn, pos + new Vector3(0f, 0.006f, 0f), new Vector3(0.030f, 0.004f, 0.012f));
+            PatioShrub(b, m, pos + new Vector3(0f, 0.006f, 0f), 0.007f);
+            Bloom(b, m.FlowerPink, pos + new Vector3(-0.009f, 0.008f, 0.002f), 0.0032f);
+            Bloom(b, m.FlowerYellow, pos + new Vector3(0.008f, 0.008f, -0.002f), 0.0030f);
+            Bloom(b, m.FlowerWhite, pos + new Vector3(0.000f, 0.008f, 0.003f), 0.0028f);
+        }
+
+        static void PatioShrub(VillageMeshBaker b, Mats m, Vector3 pos, float radius = 0.010f)
+        {
+            b.Cylinder(m.Bark, pos, radius * 0.18f, radius * 0.70f, 8);
+            b.Sphere(m.Shrub, pos + new Vector3(0f, radius * 0.85f, 0f), radius, 10, 8);
+            b.Sphere(m.Snow, pos + new Vector3(0f, radius * 1.35f, 0f), radius * 0.55f, 8, 6);
+        }
+
+        static void Bloom(VillageMeshBaker b, Material petal, Vector3 pos, float radius)
+        {
+            b.Cylinder(petal, pos, radius * 0.18f, radius * 1.4f, 6);
+            b.Sphere(petal, pos + new Vector3(0f, radius * 1.5f, 0f), radius, 8, 6);
         }
 
         static void Chair(VillageMeshBaker b, Mats m, Vector3 pos, float yaw)
@@ -398,10 +421,10 @@ namespace SnowGlobe.Editor
 
         static void AddWarmLights(GameObject root)
         {
-            AddPointLight(root, "Porch Warm Light", new Vector3(-0.012f, 0.052f, -0.096f), new Color(1f, 0.80f, 0.50f), 0.82f, 0.095f);
-            AddPointLight(root, "Interior Warm Light", new Vector3(-0.020f, 0.046f, 0.000f), new Color(1f, 0.82f, 0.54f), 1.15f, 0.075f);
-            AddPointLight(root, "Nativity Glow", new Vector3(-0.086f, 0.034f, -0.128f), new Color(1f, 0.86f, 0.58f), 1.05f, 0.055f);
-            AddPointLight(root, "Yard Fill Light", new Vector3(-0.040f, 0.040f, -0.120f), new Color(1f, 0.78f, 0.50f), 0.70f, 0.080f);
+            AddPointLight(root, "Porch Warm Light", new Vector3(-0.012f, 0.048f, -0.096f), new Color(1f, 0.80f, 0.50f), 0.42f, 0.070f);
+            AddPointLight(root, "Interior Warm Light", new Vector3(-0.020f, 0.046f, 0.000f), new Color(1f, 0.82f, 0.54f), 0.48f, 0.052f);
+            AddPointLight(root, "Nativity Glow", new Vector3(-0.086f, 0.034f, -0.128f), new Color(1f, 0.86f, 0.58f), 0.54f, 0.042f);
+            AddPointLight(root, "Yard Fill Light", new Vector3(-0.040f, 0.040f, -0.120f), new Color(1f, 0.78f, 0.50f), 0.32f, 0.060f);
         }
 
         static void AddPointLight(GameObject root, string name, Vector3 localPos, Color color, float intensity, float range)
@@ -459,8 +482,8 @@ namespace SnowGlobe.Editor
             var mat = new Material(shader) { name = name };
             mat.SetColor("_BaseColor", Color.white);
             mat.SetTexture("_BaseMap", tex);
-            mat.SetFloat("_Cull", 0f);
-            mat.doubleSidedGI = true;
+            mat.SetFloat("_Cull", 2f);
+            mat.doubleSidedGI = false;
             return SaveMat(mat, name);
         }
 

@@ -11,7 +11,7 @@ namespace SnowGlobe.Editor
         public const float TerrainRadius = 1.28f;
         public const float TerrainOriginY = -1.28f;
 
-        public static float SnowHeight(float x, float z)
+        public static float SnowRelief(float x, float z)
         {
             float r = Mathf.Sqrt(x * x + z * z);
             float edge = Mathf.Clamp01(1f - r / TerrainRadius);
@@ -23,9 +23,18 @@ namespace SnowGlobe.Editor
                 h += Mathf.PerlinNoise(x * 3.6f, z * 3.6f) * 0.03f;
                 h *= Mathf.SmoothStep(0f, 1f, edge);
                 h += 0.02f * edge;
+
+                float village = 1f - Mathf.SmoothStep(1.18f, 1.28f, r);
+                float packed = 0.034f + Mathf.PerlinNoise(x * 2.4f + 1.7f, z * 2.4f + 6.2f) * 0.012f;
+                h = Mathf.Lerp(h, packed, village);
             }
 
-            return TerrainOriginY + h;
+            return h;
+        }
+
+        public static float SnowHeight(float x, float z)
+        {
+            return TerrainOriginY + SnowRelief(x, z);
         }
 
         public static float FootprintY(float x, float z, float radius)
@@ -47,13 +56,18 @@ namespace SnowGlobe.Editor
 
             public void AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal)
             {
+                AddQuad(a, b, c, d, normal, normal, normal, normal,
+                    PlanarUv(a, normal), PlanarUv(b, normal), PlanarUv(c, normal), PlanarUv(d, normal));
+            }
+
+            public void AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d,
+                Vector3 na, Vector3 nb, Vector3 nc, Vector3 nd,
+                Vector2 uva, Vector2 uvb, Vector2 uvc, Vector2 uvd)
+            {
                 int i = _v.Count;
                 _v.Add(a); _v.Add(b); _v.Add(c); _v.Add(d);
-                _n.Add(normal); _n.Add(normal); _n.Add(normal); _n.Add(normal);
-                _uv.Add(PlanarUv(a, normal));
-                _uv.Add(PlanarUv(b, normal));
-                _uv.Add(PlanarUv(c, normal));
-                _uv.Add(PlanarUv(d, normal));
+                _n.Add(na); _n.Add(nb); _n.Add(nc); _n.Add(nd);
+                _uv.Add(uva); _uv.Add(uvb); _uv.Add(uvc); _uv.Add(uvd);
                 _t.Add(i); _t.Add(i + 2); _t.Add(i + 1);
                 _t.Add(i); _t.Add(i + 3); _t.Add(i + 2);
             }
@@ -138,8 +152,11 @@ namespace SnowGlobe.Editor
                     Vector3 b1 = baseCenter + n1 * radius;
                     Vector3 t0 = b0 + Vector3.up * height;
                     Vector3 t1 = b1 + Vector3.up * height;
-                    Vector3 n = ((n0 + n1) * 0.5f).normalized;
-                    AddQuad(b0, b1, t1, t0, n);
+                    AddQuad(b0, b1, t1, t0, n0, n1, n1, n0,
+                        new Vector2(i / (float)segments, 0f),
+                        new Vector2((i + 1) / (float)segments, 0f),
+                        new Vector2((i + 1) / (float)segments, 1f),
+                        new Vector2(i / (float)segments, 1f));
                     if (caps)
                     {
                         AddTri(baseCenter + Vector3.up * height, t0, t1, Vector3.up);
@@ -183,7 +200,9 @@ namespace SnowGlobe.Editor
                         Vector3 n01 = Sph(p1, u0);
                         Vector3 n11 = Sph(p1, u1);
                         AddQuad(center + n00 * radius, center + n10 * radius, center + n11 * radius, center + n01 * radius,
-                            ((n00 + n10 + n01 + n11) * 0.25f).normalized);
+                            n00, n10, n11, n01,
+                            new Vector2(u0, 1f - v0), new Vector2(u1, 1f - v0),
+                            new Vector2(u1, 1f - v1), new Vector2(u0, 1f - v1));
                     }
                 }
             }
@@ -211,12 +230,48 @@ namespace SnowGlobe.Editor
                 Vector3 nR = Vector3.Cross(ridgeF - fr, br - fr).normalized;
                 AddQuad(fl, bl, ridgeB, ridgeF, nL);
                 AddQuad(fr, ridgeF, ridgeB, br, nR);
-                AddTri(fl, ridgeF, fr, Vector3.back);
-                AddTri(br, ridgeB, bl, Vector3.forward);
+                AddTri(fl, fr, ridgeF, Vector3.back);
+                AddTri(br, bl, ridgeB, Vector3.forward);
 
-                float thick = 0.012f;
+                float thick = 0.010f;
                 AddQuad(fl + Vector3.down * thick, ridgeF + Vector3.down * thick, ridgeB + Vector3.down * thick, bl + Vector3.down * thick, -nL);
                 AddQuad(fr + Vector3.down * thick, br + Vector3.down * thick, ridgeB + Vector3.down * thick, ridgeF + Vector3.down * thick, -nR);
+
+                float fascia = 0.007f;
+                AddQuad(new Vector3(-hw, y0 - fascia, -hd), new Vector3(hw, y0 - fascia, -hd), fr, fl, Vector3.back);
+                AddQuad(new Vector3(hw, y0 - fascia, hd), new Vector3(-hw, y0 - fascia, hd), bl, br, Vector3.forward);
+                AddQuad(fl, fl + Vector3.down * thick, fr + Vector3.down * thick, fr, Vector3.down);
+                AddQuad(br, br + Vector3.down * thick, bl + Vector3.down * thick, bl, Vector3.down);
+            }
+
+            public void AddGableWall(float width, float wallTop, float rise, float z, bool front)
+            {
+                float hw = width * 0.5f;
+                Vector3 left = new Vector3(-hw, wallTop, z);
+                Vector3 right = new Vector3(hw, wallTop, z);
+                Vector3 peak = new Vector3(0f, wallTop + rise, z);
+                if (front)
+                    AddTri(left, right, peak, Vector3.back);
+                else
+                    AddTri(right, left, peak, Vector3.forward);
+            }
+
+            public void AddGableSnow(float width, float depth, float wallTop, float rise, float overhang)
+            {
+                float hw = width * 0.5f + overhang;
+                float hd = depth * 0.5f + overhang;
+                float y0 = wallTop + 0.0035f;
+                float y1 = wallTop + rise + 0.0025f;
+                Vector3 fl = new Vector3(-hw, y0, -hd);
+                Vector3 fr = new Vector3(hw, y0, -hd);
+                Vector3 bl = new Vector3(-hw, y0, hd);
+                Vector3 br = new Vector3(hw, y0, hd);
+                Vector3 ridgeF = new Vector3(0f, y1, -hd);
+                Vector3 ridgeB = new Vector3(0f, y1, hd);
+                Vector3 nL = Vector3.Cross(bl - fl, ridgeF - fl).normalized;
+                Vector3 nR = Vector3.Cross(ridgeF - fr, br - fr).normalized;
+                AddQuad(fl, bl, ridgeB, ridgeF, nL);
+                AddQuad(fr, ridgeF, ridgeB, br, nR);
             }
 
             public void AddHipRoof(float width, float depth, float wallTop, float rise, float overhang)
@@ -517,11 +572,11 @@ namespace SnowGlobe.Editor
                 for (int i = 0; i < posts; i++)
                 {
                     Vector3 p = Vector3.Lerp(a, b, i / (float)(posts - 1));
-                    AddCylinder(p, 0.0032f, height, 6);
+                    AddCylinder(p, 0.0040f, height, 8);
                 }
 
-                AddCylinderBetween(a + Vector3.up * height, b + Vector3.up * height, 0.0034f, 0.0034f, 6);
-                AddCylinderBetween(a + Vector3.up * (height * 0.52f), b + Vector3.up * (height * 0.52f), 0.0024f, 0.0024f, 6);
+                AddCylinderBetween(a + Vector3.up * height, b + Vector3.up * height, 0.0042f, 0.0042f, 8);
+                AddCylinderBetween(a + Vector3.up * (height * 0.52f), b + Vector3.up * (height * 0.52f), 0.0032f, 0.0032f, 8);
             }
 
             public Mesh Bake(string name)

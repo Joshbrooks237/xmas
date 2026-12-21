@@ -150,11 +150,7 @@ namespace SnowGlobe.Editor
                     float h = 0f;
                     if (r <= radius)
                     {
-                        h += Mathf.PerlinNoise(px * 0.85f + 12.3f, pz * 0.85f + 4.7f) * 0.28f;
-                        h += Mathf.PerlinNoise(px * 1.85f + 2.1f, pz * 1.85f + 8.8f) * 0.10f;
-                        h += Mathf.PerlinNoise(px * 3.6f, pz * 3.6f) * 0.03f;
-                        h *= Mathf.SmoothStep(0f, 1f, edge);
-                        h += 0.02f * edge;
+                        h = VillageMeshKit.SnowRelief(px, pz);
                     }
                     else
                     {
@@ -270,6 +266,19 @@ namespace SnowGlobe.Editor
             mesh.normals = new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back };
             mesh.triangles = new[] { 0, 2, 1, 1, 2, 3 };
             mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        public static Mesh CreateQuadMirrored(string name)
+        {
+            Mesh mesh = CreateQuad(name);
+            mesh.uv = new[]
+            {
+                new Vector2(1f, 0f),
+                new Vector2(0f, 0f),
+                new Vector2(1f, 1f),
+                new Vector2(0f, 1f)
+            };
             return mesh;
         }
 
